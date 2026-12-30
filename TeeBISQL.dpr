@@ -1,3 +1,5 @@
+{ Copyright 2026 by Steema Software }
+
 library TeeBISQL;
 
 {$IFDEF ANDROID}{$E so}{$ENDIF}
