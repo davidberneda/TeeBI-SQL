@@ -38,4 +38,17 @@ GROUP BY c.Name
 - SQL as native language
 - UTF-8 and JSON
 
-  
+Support:
+
+Delphi - native sources
+Python — ctypes
+C / C++ — native API
+C# — P/Invoke
+Rust — FFI
+Java / Kotlin — JNI
+Swift — C interoperability
+Dart / Flutter — dart:ffi
+Node.js — FFI
+PHP — FFI
+...
+
