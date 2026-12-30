@@ -75,6 +75,8 @@ if __name__ == "__main__":
     db = open_db()
     try:
         os.chdir(examples)
+        joined = run(db, Path("join.sql").read_text())
+        assert joined == [{"columns": ["Name", "Total"], "rows": [["Ada", 15], ["Leo", 30]]}], joined
         results = run(db, Path("combine.sql").read_text())
         assert results == [{"columns": ["Country", "total"], "rows": [["UK", 33], ["US", 1]]}]
     finally:

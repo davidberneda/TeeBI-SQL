@@ -34,6 +34,30 @@ directory set to [examples](examples). The two INSERT statements append rows
 from files with matching columns. The final query returns UK with 33 and US
 with 1. This example also runs in TeeBI's SQLScript command-line tool.
 
+## Join two files
+
+Run [join.sql](examples/join.sql) from the examples directory.
+
+```sql
+SELECT c.Name, SUM(s.Amount) AS Total
+FROM 'orders.csv' s
+JOIN 'customers.json' c ON s.CustomerID = c.ID
+GROUP BY c.Name
+ORDER BY c.Name;
+```
+
+Ada has 15 and Leo has 30. The unmatched order is excluded. Use one JOIN
+or INNER JOIN with two distinct aliases and one equality between qualified
+integer keys or text keys. Text comparison is case-sensitive. Duplicate keys
+produce all matching pairs. NULL keys never match. The engine materializes
+the joined rows in memory before applying filters and aggregations.
+
+## Native TeeBI tables
+
+Query a single table with SELECT * FROM 'Animals.bi' or import it by name.
+Keep Animals.databi alongside the schema. A .bidata file holds both in one file.
+Multi-table containers are not supported.
+
 ## Reuse a table
 
 ```c
@@ -69,7 +93,7 @@ for a working Python ctypes example. Windows callers can load the exports
 by name with LoadLibrary and GetProcAddress.
 
 - teebi_open creates an isolated in-memory session. teebi_close releases it.
-- teebi_import loads a CSV or JSON file as a read-only table until close.
+- teebi_import loads a CSV, JSON, .bi or .bidata file as a read-only table until close.
   Use a simple SQL identifier. Duplicate names fail.
 - teebi_query runs a UTF-8 script. CREATE TABLE and changes to those tables
   persist across calls. Statements before an error are not rolled back.
@@ -80,14 +104,13 @@ by name with LoadLibrary and GetProcAddress.
   contents. The extension selects the format. Import and export return zero
   on success. A failed query returns NULL. Read teebi_error immediately.
 
-Serialize calls within the process. SQL JOIN with table aliases is not
-supported in this preview. See [SQL conformance and benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md)
+Serialize calls within the process. See [SQL conformance and benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md)
 for the underlying engine.
 
 ## Build from source
 
 Use Delphi 13 command-line compilers on Windows. The default layout has BI
-and TeeBI-SQL as sibling checkouts. Tested with [TeeBI 46839b4](https://github.com/Steema/TeeBI/commit/46839b44cb0a037b24c513ec09e36f1d676109cc). The TeeBI checkout must include the
+and TeeBI-SQL as sibling checkouts. Tested with [TeeBI 6c75c01](https://github.com/Steema/TeeBI/commit/6c75c01272fc2fb87094bbe5fdc323702f6e0850). The TeeBI checkout must include the
 session and file-source changes in sources/BI.SQL.Script.pas (Run, ImportFile
 and LocalOnly). The build uses its sources directly.
 
