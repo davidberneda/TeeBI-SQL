@@ -69,4 +69,15 @@ def check(folder):
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         check(Path(tmp))
+    import os
+    examples = Path(__file__).resolve().parent / "examples"
+    original = Path.cwd()
+    db = open_db()
+    try:
+        os.chdir(examples)
+        results = run(db, Path("combine.sql").read_text())
+        assert results == [{"columns": ["Country", "total"], "rows": [["UK", 33], ["US", 1]]}]
+    finally:
+        os.chdir(original)
+        close(db)
     print(platform, "OK")

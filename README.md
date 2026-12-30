@@ -27,6 +27,13 @@ BI.SQL.Script unit. Each direct file reference reads the file again.
 Use single quotes and double embedded apostrophes. Only run trusted SQL.
 Scripts can read local files with the permissions of the host process.
 
+## Combine CSV and JSON rows
+
+Run [combine.sql](examples/combine.sql) in a fresh session with the working
+directory set to [examples](examples). The two INSERT statements append rows
+from files with matching columns. The final query returns UK with 33 and US
+with 1. This example also runs in TeeBI's SQLScript command-line tool.
+
 ## Reuse a table
 
 ```c
