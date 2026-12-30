@@ -1,5 +1,7 @@
 library TeeBISQL;
 
+{$IFDEF ANDROID}{$E so}{$ENDIF}
+
 uses SysUtils, Classes, Math, IOUtils, BI.Arrays, BI.CSV, BI.JSON, BI.DataItem, BI.SQL.Script;
 
 procedure Quoted(const B:TStringBuilder; const S:string);

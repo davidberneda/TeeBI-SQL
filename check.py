@@ -4,8 +4,21 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-platform = f"Win{8 * c.sizeof(c.c_void_p)}"
-lib = c.CDLL(str(Path(__file__).resolve().parent / "build" / platform / "TeeBISQL.dll"))
+import sys
+
+root = Path(__file__).resolve().parent
+if sys.platform == "win32":
+    platform = f"Win{8 * c.sizeof(c.c_void_p)}"
+    filename = "TeeBISQL.dll"
+elif sys.platform == "darwin":
+    import platform as host
+    platform = "osxarm64" if host.machine() == "arm64" else "osx64"
+    filename = "libTeeBISQL.dylib"
+else:
+    platform, filename = "linux64", "libTeeBISQL.so"
+
+path = Path(sys.argv[1]).resolve() if __name__ == "__main__" and len(sys.argv) > 1 else root / "build" / platform / filename
+lib = c.CDLL(str(path))
 ptr, text = c.c_void_p, c.c_char_p
 
 
