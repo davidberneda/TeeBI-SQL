@@ -40,15 +40,16 @@ GROUP BY c.Name
 
 Support:
 
-Delphi - native sources
-Python — ctypes
-C / C++ — native API
-C# — P/Invoke
-Rust — FFI
-Java / Kotlin — JNI
-Swift — C interoperability
-Dart / Flutter — dart:ffi
-Node.js — FFI
-PHP — FFI
+- Delphi - native sources
+- Python — ctypes
+- C / C++ — native API
+- C# — P/Invoke
+- Rust — FFI
+- Java / Kotlin — JNI
+- Swift — C interoperability
+- Dart / Flutter — dart:ffi
+- Node.js — FFI
+- PHP — FFI
 ...
 
+[Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md)
