@@ -1,0 +1,36 @@
+# Building TeeBI-SQL
+
+Use RAD Studio 13.2 command-line compilers on Windows. The default layout
+has BI and TeeBI-SQL as sibling checkouts. The build reads the engine sources
+directly from [TeeBI 37ea92b](https://github.com/Steema/TeeBI/commit/37ea92b37af2e1ecc38567f392f4871d302f9f57).
+
+```powershell
+.\Build.ps1 -TeeBI C:\GitHub\BI
+.\CrossBuild.ps1 -TeeBI C:\GitHub\BI
+python check.py
+```
+
+Build.ps1 builds Win32 and Win64. CrossBuild.ps1 builds Linux x64, macOS
+Intel and Apple Silicon, and Android ARMv7 and ARM64. Use -Platforms to select
+targets. Defaults assume the imported Ubuntu 26.04 SDK with GCC 15, macOS
+13.3 SDK, and RAD Studio's Android NDK 27.1.12297006 (API 24). Override paths
+with -LinuxSDK, -MacSDK and -NDK. Outputs go to build/`<platform>`.
+
+The optional iosdevice64 and iossimarm64 targets require -DeviceSDK and
+-SimulatorSDK respectively. Both need an imported Apple SDK. Linking,
+framework packaging and signing for iOS remain unverified.
+
+## Binary preview
+
+Windows x64 and Linux x64 passed the Python checks. Windows x86 passed
+a C# JOIN smoke test. Linux needs glibc 2.34 or newer, libgcc_s, libm and zlib.
+The Android and macOS binaries were cross-linked and checked for the seven
+C exports only. They have not been tested on devices. macOS binaries have
+not been signed with a Developer ID or notarized.
+
+From an extracted archive on Windows, Linux or macOS, pass the library path
+to Python, for example `python3 check.py ./libTeeBISQL.so`. Keep the examples
+directory next to check.py. On Android use the library under the matching
+ABI directory in your app's jniLibs folder.
+
+The wrapper and the TeeBI engine each carry their own MIT license.

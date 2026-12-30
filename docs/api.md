@@ -1,0 +1,48 @@
+# C API
+
+See [teebi_sql.h](../teebi_sql.h) for the C ABI and [check.py](../check.py)
+for a working Python ctypes example. Windows callers can load the exports
+by name with LoadLibrary and GetProcAddress.
+
+- teebi_open creates an isolated in-memory session. teebi_close releases it.
+- teebi_import loads a CSV, JSON, .bi or .bidata file as a read-only table until close.
+  Use a simple SQL identifier. Duplicate names fail.
+- teebi_query runs a UTF-8 script. CREATE TABLE and changes to those tables
+  persist across calls. Statements before an error are not rolled back.
+  The buffered JSON array contains one object per SELECT, or [] for no results.
+  Dates use ISO text. Missing and non-finite values become null.
+- teebi_free releases a query result. Never free the borrowed teebi_error text.
+- teebi_export writes one result set to a CSV or JSON file, replacing its
+  contents. The extension selects the format. Import and export return zero
+  on success. A failed query returns NULL. Read teebi_error immediately.
+
+Serialize calls within the process. See [SQL conformance and benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md)
+for the underlying engine.
+
+## Reuse a table
+
+```c
+#include <stdio.h>
+#include "teebi_sql.h"
+
+int main(void) {
+    teebi_db *db = teebi_open();
+    if (!db) return 1;
+    char *result = NULL;
+    if (teebi_import(db, "Sales", "sales.csv") == 0)
+        result = teebi_query(db, "SELECT SUM(Amount) AS total FROM Sales");
+    int status = result ? 0 : 1;
+    if (result) {
+        puts(result);
+        teebi_free(result);
+    } else {
+        fprintf(stderr, "%s\n", teebi_error(db));
+    }
+    teebi_close(db);
+    return status;
+}
+```
+
+```json
+[{"columns":["total"],"rows":[[31]]}]
+```
