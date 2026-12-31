@@ -2,7 +2,19 @@
 
 Query files with SQL inside your application. One shared library, no database server. [See input and output formats](docs/files.md).
 
-[Live demo](https://berneda.com/teebi-sql/) · [Benchmarks](BENCHMARKS.md) · [Install Python, Node.js or .NET](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
+[Live demo](https://berneda.com/teebi-sql/) · [Benchmarks](BENCHMARKS.md) · [Package examples](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
+
+## Install a preview
+
+Windows x64 and Linux x64. Each package includes the native engine.
+
+| Runtime | Install |
+| --- | --- |
+| [Python 3.9+](https://pypi.org/project/teebi-sql/) | `python -m pip install --pre teebi-sql` |
+| [Node.js 20+](https://www.npmjs.com/package/teebi-sql) | `npm install teebi-sql` |
+| [.NET 8+](https://www.nuget.org/packages/TeeBI.Sql/) | `dotnet add package TeeBI.Sql --prerelease` |
+
+## Join CSV and JSON
 
 ```sql
 SELECT c.Name, SUM(s.Amount) AS Total

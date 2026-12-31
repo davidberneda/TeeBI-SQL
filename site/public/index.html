@@ -25,7 +25,13 @@
 <div class="hint">Edit the number after >= (0–999). The server runs only these templates.<div id="files"></div></div>
 </section>
 <section id="code"><small>DEVELOPER QUICKSTART</small><h2>Run it in your app</h2>
-<p><a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Install the package</a> and save the sample files in your working directory.</p>
+<p>Preview packages include the native engine for Windows x64 and Linux x64. Choose your runtime and run its command in your project directory.</p>
+<div class="scroll"><table aria-label="Install TeeBI-SQL"><tbody>
+<tr><td><a href="https://pypi.org/project/teebi-sql/">Python 3.9+</a></td><td><code>python -m pip install --pre teebi-sql</code></td></tr>
+<tr><td><a href="https://www.npmjs.com/package/teebi-sql">Node.js 20+</a></td><td><code>npm install teebi-sql</code></td></tr>
+<tr><td><a href="https://www.nuget.org/packages/TeeBI.Sql/">.NET 8+</a></td><td><code>dotnet add package TeeBI.Sql --prerelease</code></td></tr>
+</tbody></table></div>
+<p>Save the sample files in your working directory and choose a language for the query above. <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Package examples</a></p>
 <select aria-label="Programming language" id="lang"><option>Python</option><option>Node.js</option><option>C#</option></select>
 <pre id="snippet"></pre>
 <a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples">More languages and examples ↗</a></section>

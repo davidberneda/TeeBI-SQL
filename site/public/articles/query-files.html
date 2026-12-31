@@ -27,7 +27,8 @@ ORDER BY Country</code></pre>
 <p>This report shows countries with positive totals. Spain has two sales, 120 and 45, so its row should read 165. That gives us a quick check on both the import and the grouping.</p>
 <table><thead><tr><th>Country</th><th>Total</th></tr></thead><tbody><tr><td>France</td><td>175</td></tr><tr><td>Italy</td><td>235</td></tr><tr><td>Portugal</td><td>185</td></tr><tr><td>Spain</td><td>165</td></tr></tbody></table>
 <h2>Make the change testable</h2>
-<p>Put <a href="../samples/sales.xlsx" download>sales.xlsx</a>, <a href="../samples/sales.json" download>sales.json</a> and <a href="../samples/sales.xml" download>sales.xml</a> beside the CSV. Install the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Python wheel for your platform</a>. The preview wheels support Windows and Linux x64.</p>
+<p>Put <a href="../samples/sales.xlsx" download>sales.xlsx</a>, <a href="../samples/sales.json" download>sales.json</a> and <a href="../samples/sales.xml" download>sales.xml</a> beside the CSV. Install the <a href="https://pypi.org/project/teebi-sql/">Python preview from PyPI</a>. The preview wheels support Windows and Linux x64.</p>
+<pre><code>python -m pip install --pre teebi-sql</code></pre>
 <pre><code class="python">import teebi
 
 expected = [["France", 175], ["Italy", 235],

@@ -31,7 +31,8 @@
 | 2 | South |
 | 3 | North |</code></pre>
 <h2>Generate the report</h2>
-<p>Save both files together and run this Python example from their directory with the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">preview package</a> installed.</p>
+<p>Save both files together and run this Python example from their directory with the <a href="https://pypi.org/project/teebi-sql/">preview package</a> installed.</p>
+<pre><code>python -m pip install --pre teebi-sql</code></pre>
 <pre><code class="python">import teebi
 
 sql = """SELECT r.Region, SUM(o.Amount) AS Total

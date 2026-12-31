@@ -1,24 +1,16 @@
 # Install TeeBI-SQL
 
 These preview packages include the native engine for Windows x64 or Linux x64
-(glibc 2.34+, libgcc_s and zlib). Download directly from GitHub Releases.
+(glibc 2.34+, libgcc_s and zlib). For manual downloads, see [GitHub Releases](https://github.com/davidberneda/TeeBI-SQL/releases).
 Only execute trusted SQL. Each call creates an isolated in-memory session.
 Serialize queries and avoid calling the library from multiple worker threads.
 
 ## Python 3.9+
 
-Install the wheel for your platform.
-
-Windows x64
+[PyPI](https://pypi.org/project/teebi-sql/) · Import the package as `teebi`.
 
 ```sh
-python -m pip install https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.2.0/teebi_sql-0.2.0rc1-py3-none-win_amd64.whl
-```
-
-Linux x64
-
-```sh
-python3 -m pip install https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.2.0/teebi_sql-0.2.0rc1-py3-none-manylinux_2_34_x86_64.whl
+python -m pip install --pre teebi-sql
 ```
 
 ```python
@@ -30,8 +22,10 @@ print(teebi.query(sql)[0]["rows"])  # [[31]]
 
 ## Node.js 20+
 
+[npm](https://www.npmjs.com/package/teebi-sql) · The current version is a preview.
+
 ```sh
-npm install https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.2.0/teebi-sql-0.2.0-preview.1.tgz
+npm install teebi-sql
 ```
 
 ```js
@@ -44,12 +38,10 @@ Use CSV output for integers outside JavaScript's safe integer range.
 
 ## .NET 8+
 
-In your project directory, create a local package source and add the reference.
+Add [TeeBI.Sql from NuGet](https://www.nuget.org/packages/TeeBI.Sql/) in your project directory.
 
 ```sh
-mkdir packages-local
-curl -fL https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.2.0/TeeBI.Sql.0.2.0-preview.1.nupkg -o packages-local/TeeBI.Sql.0.2.0-preview.1.nupkg
-dotnet add package TeeBI.Sql --version 0.2.0-preview.1 --source ./packages-local
+dotnet add package TeeBI.Sql --prerelease
 ```
 
 ```csharp
