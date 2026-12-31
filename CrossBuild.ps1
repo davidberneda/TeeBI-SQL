@@ -52,6 +52,7 @@ try {
                 $dir = "$tools\sysroot\usr\lib\$arch"
                 $options = @("--linker:$tools\bin\ld.lld.exe",
                     "--libpath:$dir\24;$dir;$runtime",
+                    "--linker-option:--defsym=teebi_start_rtl=_ZN8Teebisql14initializationEv",
                     "--linker-option:$runtime\libclang_rt.builtins-$cpu-android.a")
             }
             'ios*' {

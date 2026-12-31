@@ -11,6 +11,11 @@ extern "C" {
 #endif
 
 typedef struct teebi_session teebi_db;
+#ifdef __ANDROID__
+/* Call once before teebi_open with JavaVM* and a process-lifetime global
+   JNI reference to the application context. */
+int TEEBI_CALL teebi_android_init(void *vm, void *context);
+#endif
 
 /* All strings are NUL-terminated UTF-8. Use one call at a time. */
 teebi_db *TEEBI_CALL teebi_open(void);

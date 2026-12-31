@@ -1,6 +1,6 @@
 {
   "name": "teebi-sql",
-  "version": "0.2.0-preview.1",
+  "version": "0.3.0-preview.1",
   "description": "Embedded SQL queries over CSV, Excel, JSON, XML and other local files",
   "license": "MIT",
   "repository": "github:davidberneda/TeeBI-SQL",

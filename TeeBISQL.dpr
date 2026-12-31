@@ -18,6 +18,26 @@ library TeeBISQL;
 
 uses {$IFDEF FPC}cthreads, cwstring,{$ENDIF} TeeBISQL.API;
 
+{$IFDEF ANDROID}
+// RAD 13.2 emits a legacy .ctors entry that Android's loader does not run.
+// The RTL needs the host's VM and application context before unit startup.
+procedure StartLibrary; cdecl; external '' name 'teebi_start_rtl';
+
+function teebi_android_init(VM,Context:Pointer):Integer; cdecl;
+begin
+  if (VM=nil) or (Context=nil) then Exit(-1);
+  if System.JavaMachine=nil then
+  begin
+    System.JavaMachine:=VM;
+    System.JavaContext:=Context;
+    StartLibrary;
+  end;
+  Result:=0;
+end;
+
+exports teebi_android_init;
+{$ENDIF}
+
 exports teebi_open, teebi_import, teebi_query, teebi_query_format, teebi_export,
         teebi_error, teebi_free, teebi_close;
 

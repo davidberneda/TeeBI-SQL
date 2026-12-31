@@ -2,8 +2,7 @@
 
 ## Linux x86-64 with Free Pascal (experimental)
 
-Use the matching TeeBI sources with `TEEBI_HEADLESS` support. The older
-TeeBI revision pinned for the Delphi release below predates these changes.
+Build both v0.3.0 variants against [TeeBI f29195e](https://github.com/Steema/TeeBI/commit/f29195e).
 On Debian 13 with Free Pascal 3.2.2, run from the TeeBI-SQL checkout:
 
 ```sh
@@ -38,6 +37,15 @@ with -LinuxSDK, -MacSDK and -NDK. Outputs go to build/`<platform>`.
 The optional iosdevice64 and iossimarm64 targets require -DeviceSDK and
 -SimulatorSDK respectively. Both need an imported Apple SDK. Linking,
 framework packaging and signing for iOS remain unverified.
+
+## v0.3.0 binary preview
+
+Windows x64 and both Linux x64 builds passed check.py. Use linux-x64 for
+Delphi or linux-x64-fpc for Free Pascal. Android ARM64 ran on Android 17.
+Call teebi_android_init before teebi_open as shown in the [FireMonkey demo](../examples/FireMonkey/).
+The Android library needs a Java VM and application context. A standalone
+shell executable lacks these. Windows x86, Android ARMv7 and unsigned macOS
+builds have no runtime testing for this release. No iOS binary is included.
 
 ## v0.2.0 binary preview
 

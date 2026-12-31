@@ -4,6 +4,10 @@ Query files with SQL inside your application. One shared library, no database se
 
 [Live demo](https://berneda.com/teebi-sql/) · [Benchmarks](BENCHMARKS.md) · [Package examples](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
 
+## Native downloads
+
+[Linux x64 · Delphi](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.3.0/TeeBI-SQL-0.3.0-linux-x64.zip) · [Linux x64 · Free Pascal](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.3.0/TeeBI-SQL-0.3.0-linux-x64-fpc.zip) · [Android FireMonkey example](examples/FireMonkey/) · [Compiler benchmarks](benchmarks/compilers.md)
+
 ## Install a preview
 
 Windows x64 and Linux x64. Each package includes the native engine.
