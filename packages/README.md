@@ -71,3 +71,5 @@ x64 archives from [v0.2.0](https://github.com/davidberneda/TeeBI-SQL/releases/ta
 to one directory. Run `python packages/build.py <archive-directory>` from
 the repository root. The script checks the pinned SHA-256 values before
 packaging. Outputs go to `build/packages`.
+
+Maintainers can use the [distribution guide](../publish/README.md) to prepare registry releases.

@@ -1,22 +1,136 @@
-# Publishing TeeBI-SQL
+# Distribute TeeBI-SQL
 
-This directory is for registry release instructions and automation.
-The existing [package builder](../packages/build.py) produces the artifacts.
-See [build prerequisites and installation examples](../packages/README.md).
+Use one [release configuration](release.json) for all channels. Version 0.2.0
+and preview 1 mean 0.2.0rc1 for Python, 0.2.0~rc1-1 for Debian and
+0.2.0-preview.1 elsewhere. Set preview to 0 for a stable release.
+The native input tag remains v0.2.0. Use a new version for new binaries.
 
-| Registry | Package | Artifact |
+## Prepare a release
+
+1. Publish the native ZIPs in GitHub Releases. Review and update
+   [the pinned checksums](../packages/SHA256SUMS.txt) from the trusted builds.
+   Each generator verifies the archives, downloading missing ones from the tag.
+2. Run the steps below from the repository root, or use the manual workflow.
+   Outputs go to build/publish/ followed by the package version.
+3. Review the artifacts, licensing, names and ownership. A registry lookup
+   cannot guarantee that a name can be claimed. Never commit keys or tokens.
+
+| Channel | Package | Current target |
 | --- | --- | --- |
-| PyPI | `teebi-sql` (import `teebi`) | Windows x64 and Linux x64 wheels |
-| npm | `teebi-sql` | Node.js tarball |
-| NuGet | `TeeBI.Sql` | .NET package |
+| PyPI | teebi-sql, import teebi | Python 3.9+, Windows and Linux x64 |
+| npm | teebi-sql | Node 20+, Windows and Linux x64 |
+| NuGet | TeeBI.Sql | .NET 8+, Windows and Linux x64 |
+| Private APT | teebi-sql | Debian/Ubuntu amd64 |
+| WinGet | Steema.TeeBI-SQL | Windows x64, per-user Inno Setup |
+| Homebrew tap | teebi-sql | Linux x64 and experimental Intel/Arm macOS |
 
-## Release checklist
+Linux binaries require glibc 2.34+, libgcc_s and zlib. Apple binaries need
+device tests and release signing review. Android and Windows x86 remain
+separate ZIP downloads. These channels install libraries and headers or
+language bindings. They do not provide a command-line SQL shell.
 
-- Confirm the source revision, release archives, checksums and package versions.
-- Build into `build/packages/` and inspect the contents of each package.
-- Install each artifact in a clean environment and run the sample query.
-- Verify the target registry and package owner before uploading.
-- After publication, install by name from the public registry and repeat the query.
-- Update the installation instructions with the verified commands.
+## Manual GitHub Actions workflow
 
-Keep credentials and generated packages out of Git.
+[distribution.yml](distribution.yml) is an inactive template. To enable it,
+copy it to .github/workflows/distribution.yml on main with workflow write
+permission. Configure a protected environment named registries with a
+reviewer and main-only deployments before allowing uploads.
+
+Run TeeBI-SQL distribution with **prepare** first. Linux builds the bindings,
+checks wheel metadata, runs an npm dry run, tests all three packages, builds
+and tests the Debian payload and checks the formula syntax. Windows tests the
+same bindings, builds the installer and generates manifests. Download both
+artifacts for review. The workflow never deploys to berneda.com or submits PRs.
+
+An upload run rebuilds from the same commit and pinned archives. Select pypi,
+npm, nuget or bindings (all three) and enter the exact package version, e.g.
+0.2.0-preview.1. A blank or mismatched confirmation skips the upload job.
+After partial success, retry only the missing channel. Registries can reject
+reuse of a version. Verify installation from a clean environment afterwards.
+
+- [PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/): configure
+  a pending trusted publisher for davidberneda/TeeBI-SQL, distribution.yml,
+  environment registries. No PyPI password is needed in the workflow.
+- [npm](https://docs.npmjs.com/trusted-publishers/): provision an authorized
+  publishing token in NPM_TOKEN for the initial upload, or configure trusted
+  publishing for an existing package. Preview builds use the next tag.
+- [NuGet](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-push):
+  set NUGET_API_KEY scoped to TeeBI.Sql. The builder uses dotnet pack and the
+  upload job uses dotnet nuget push.
+
+## Local build and verification
+
+Install Python 3.12 with wheel and twine, Node 24, npm and the .NET 8 SDK.
+Run on a supported x64 system. Use a clean build directory for each release.
+For a single local command run `python publish/prepare.py local`. This builds
+and smoke-tests the bindings, generates the formula and then runs the native
+step for the host (Inno Setup on Windows or dpkg-deb on Linux). Run it once
+on each OS to prepare all six channels. This command never publishes.
+
+To test just the bindings:
+
+```sh
+python publish/prepare.py bindings
+python publish/smoke.py
+python -m twine check --strict build/publish/*/bindings/*.whl
+npm publish build/publish/*/bindings/*.tgz --ignore-scripts --dry-run --tag next
+```
+
+The smoke test installs local packages and checks a CSV sum of 31 in each
+language. npm retrieves Koffi. Once published, verify previews with
+`pip install teebi-sql==0.2.0rc1`, `npm install teebi-sql@next` and
+`dotnet add package TeeBI.Sql --version 0.2.0-preview.1`.
+Use the unversioned commands for stable releases.
+
+## Signed APT repository
+
+On Debian or Ubuntu with dpkg-dev, gzip, gpg and gpgv, run the following
+with a dedicated release signing key available in the local GPG keyring.
+Check the control file maintainer address before production distribution.
+
+```sh
+python3 publish/prepare.py deb
+repo=build/publish/0.2.0-preview.1/apt
+dpkg-deb --info "$repo"/*.deb
+bash publish/sign-apt.sh "$repo" "$APT_KEY_FINGERPRINT"
+```
+
+To retain old versions, copy the earlier debs into the staging directory
+before signing. Deploy the complete signed directory atomically at the
+proposed https://berneda.com/teebi-sql/apt/ path. Publish the public key
+fingerprint independently. Keep the secret key off the web server.
+After deployment, download teebi-sql.gpg from that directory, verify its
+fingerprint and install it as /etc/apt/keyrings/teebi-sql.gpg readable by APT.
+Add this line to /etc/apt/sources.list.d/teebi-sql.list:
+
+```text
+deb [arch=amd64 signed-by=/etc/apt/keyrings/teebi-sql.gpg] https://berneda.com/teebi-sql/apt/ ./
+```
+
+Run `sudo apt update` and `sudo apt install teebi-sql`. This is a separate
+repository from the official Debian and Ubuntu archives.
+
+## WinGet
+
+The manifest generator was checked against the three Microsoft 1.10.0 JSON
+schemas using a fixture. A real installer still requires end-to-end testing.
+
+Run `python publish/prepare.py windows` on Windows with Inno Setup 6.3+
+on PATH or in its default directory. The installer places the DLL, C header
+and licenses under the current user's local Programs directory. Test install,
+upgrade and removal in a clean VM. If signing the installer, update the
+generated InstallerSha256 with the digest of the final signed file.
+Attach the exact EXE to the native GitHub release. Check its URL and digest.
+Run `winget validate --manifest <version-directory>` and test a local manifest
+install before submitting the generated manifests/s/Steema/TeeBI-SQL tree
+by [pull request to Microsoft](https://learn.microsoft.com/en-us/windows/package-manager/package/winget-validation).
+After acceptance use `winget install --id Steema.TeeBI-SQL --exact`.
+
+## Homebrew
+
+Run `python publish/prepare.py brew`. Review Formula/teebi-sql.rb and put
+it in the Formula directory of the proposed davidberneda/homebrew-teebi tap.
+Test with `brew tap davidberneda/teebi`, `brew install davidberneda/teebi/teebi-sql`
+and `brew test davidberneda/teebi/teebi-sql` on each supported system.
+The short name works after tapping if unambiguous. No homebrew-core
+submission is assumed.

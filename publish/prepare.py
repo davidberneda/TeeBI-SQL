@@ -147,7 +147,11 @@ def windows():
     compiler = shutil.which("iscc") or r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
     subprocess.run([compiler, f"/DRelease={package}", f"/DStage={folder}", HERE / "setup.iss"], check=True)
     exe = folder / f"TeeBI-SQL-{package}-setup.exe"
-    manifest = out / "manifests/s/Steema/TeeBI-SQL" / package
+    write_manifests(exe, out)
+
+
+def write_manifests(exe, destination):
+    manifest = destination / "manifests/s/Steema/TeeBI-SQL" / package
     manifest.mkdir(parents=True, exist_ok=True)
     common = f"PackageIdentifier: Steema.TeeBI-SQL\nPackageVersion: {package}\n"
     for suffix, kind, body in [
@@ -170,8 +174,18 @@ Installers:
             common + body + f"ManifestType: {kind}\nManifestVersion: 1.10.0\n")
 
 
+def local():
+    bindings()
+    subprocess.run([sys.executable, "-B", HERE / "smoke.py"], check=True)
+    brew()
+    if sys.platform == "win32":
+        windows()
+    elif sys.platform == "linux":
+        deb()
+
+
 if __name__ == "__main__":
-    commands = {"bindings": bindings, "deb": deb, "brew": brew, "windows": windows}
+    commands = {"local": local, "bindings": bindings, "deb": deb, "brew": brew, "windows": windows}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=commands)
     args = parser.parse_args()
