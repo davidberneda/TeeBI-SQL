@@ -1,6 +1,6 @@
 # TeeBI-SQL
 
-Query CSV, JSON and native TeeBI files with SQL. One shared library runs inside your application and returns JSON. No database server required.
+Query files with SQL inside your application. One shared library, no database server. [See input and output formats](docs/files.md).
 
 [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
 

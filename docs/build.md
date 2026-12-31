@@ -2,7 +2,7 @@
 
 Use RAD Studio 13.2 command-line compilers on Windows. The default layout
 has BI and TeeBI-SQL as sibling checkouts. The build reads the engine sources
-directly from [TeeBI 37ea92b](https://github.com/Steema/TeeBI/commit/37ea92b37af2e1ecc38567f392f4871d302f9f57).
+directly from the TeeBI checkout. Version 0.2.0 uses [TeeBI 43e158a](https://github.com/Steema/TeeBI/commit/43e158a865df690cd641b62fd142471d7a22bedd).
 
 ```powershell
 .\Build.ps1 -TeeBI C:\GitHub\BI
@@ -20,11 +20,11 @@ The optional iosdevice64 and iossimarm64 targets require -DeviceSDK and
 -SimulatorSDK respectively. Both need an imported Apple SDK. Linking,
 framework packaging and signing for iOS remain unverified.
 
-## Binary preview
+## v0.2.0 binary preview
 
 Windows x64 and Linux x64 passed the Python checks. Windows x86 passed
-a C# JOIN smoke test. Linux needs glibc 2.34 or newer, libgcc_s, libm and zlib.
-The Android and macOS binaries were cross-linked and checked for the seven
+a C# XML-to-Markdown smoke test. Linux needs glibc 2.34 or newer, libgcc_s, libm and zlib.
+The Android and macOS binaries were cross-linked and checked for the eight
 C exports only. They have not been tested on devices. macOS binaries have
 not been signed with a Developer ID or notarized.
 

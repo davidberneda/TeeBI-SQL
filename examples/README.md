@@ -3,7 +3,7 @@
 Clone the repository and open a terminal in this directory. Extract the library
 for your process architecture from [Releases](https://github.com/davidberneda/TeeBI-SQL/releases)
 and put it next to [sales.csv](sales.csv). Keep the working directory here so
-the engine can find the CSV. All examples sum the Amount column and print
+the engine can find the CSV. The sales examples sum the Amount column and print
 
 ```json
 [{"columns":["total"],"rows":[[31]]}]
@@ -12,6 +12,8 @@ the engine can find the CSV. All examples sum the Amount column and print
 The [C example](sales.c) imports the file into a session first. The other
 examples query the file directly. See the [API guide](../docs/api.md) for
 result ownership and the [file guide](../docs/files.md) for joins and imports.
+
+Run `python formats.py` with v0.2.0 to query [orders.xml](orders.xml) and print CSV, XML and Markdown.
 
 ## Scripting
 

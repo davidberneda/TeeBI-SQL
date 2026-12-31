@@ -1,4 +1,42 @@
-# Querying files
+# Input and output formats
+
+Use v0.2.0 or later for the expanded formats. The v0.1.0 binaries
+read CSV, JSON and native TeeBI tables, return JSON and export CSV or JSON.
+
+| Format | Read with FROM or teebi_import | teebi_query_format | teebi_export |
+| --- | --- | --- | --- |
+| Delimited text | .csv, .tsv, .txt | csv, tsv, txt | .csv, .tsv, .txt |
+| JSON | .json | json | .json |
+| XML | .xml | xml | .xml |
+| HTML table | .html, .htm | html, htm | .html, .htm |
+| Markdown table | .md | md | .md |
+| Excel workbook | .xlsx | | .xlsx |
+| GeoJSON features | .geojson | | |
+| Native TeeBI | .bi with .databi, .bidata | | .bidata |
+
+Use one table per file, including one populated worksheet for Excel.
+Use well-formed HTML with a single table. GeoJSON features become rows with
+property columns and geometry metadata. TXT output uses commas. TSV uses tabs.
+In-memory JSON preserves the columns and rows of each result set. A JSON
+file contains a single array of records for reimport. Binary formats are
+file-only. The engine buffers results before writing.
+
+## Query XML
+
+Use one root with repeated records. Attributes and flat child elements
+become columns. Missing fields are NULL. Nested records are unsupported.
+
+```sql
+SELECT Country, SUM(Amount) AS Total
+FROM 'orders.xml'
+GROUP BY Country
+ORDER BY Country
+```
+
+Run [formats.py](../examples/formats.py) from the examples directory with
+[orders.xml](../examples/orders.xml) and the path to your library as the
+first argument. It prints the same results as CSV, XML and Markdown.
+
 
 ## Query a file
 
