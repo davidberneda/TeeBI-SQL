@@ -1,0 +1,38 @@
+name: Test the Homebrew formula
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@7cd5f286fe2cc98357930c0e4d294b1e0239d472
+      - name: Generate the formula from verified archives
+        run: |
+          uname -sm
+          python3 publish/prepare.py brew
+          brew tap-new --no-git local/teebi
+          cp build/publish/*/Formula/teebi-sql.rb "$(brew --repository local/teebi)/Formula/"
+      - name: Install and test the C API
+        run: |
+          brew install local/teebi/teebi-sql
+          brew test local/teebi/teebi-sql
+      - name: Run SQL and file format tests
+        run: |
+          lib="$(brew --prefix local/teebi/teebi-sql)/lib/libTeeBISQL"
+          if [ "$(uname)" = Darwin ]; then
+            python3 check.py "$lib.dylib"
+          else
+            python3 check.py "$lib.so"
+          fi

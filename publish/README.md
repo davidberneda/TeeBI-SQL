@@ -1,9 +1,9 @@
 # Distribute TeeBI-SQL
 
-Use one [release configuration](release.json) for all channels. Version 0.2.0
-and preview 1 mean 0.2.0rc1 for Python, 0.2.0~rc1-1 for Debian and
-0.2.0-preview.1 elsewhere. Set preview to 0 for a stable release.
-The native input tag remains v0.2.0. Use a new version for new binaries.
+Use one [release configuration](release.json) for all channels. Version 0.3.0
+and preview 1 mean 0.3.0rc1 for Python, 0.3.0~rc1-1 for Debian and
+0.3.0-preview.1 elsewhere. Set preview to 0 for a stable release.
+The native input tag remains v0.3.0. Use a new version for new binaries.
 
 ## Prepare a release
 
@@ -43,7 +43,7 @@ artifacts for review. The workflow never deploys to berneda.com or submits PRs.
 
 An upload run rebuilds from the same commit and pinned archives. Select pypi,
 npm, nuget or bindings (all three) and enter the exact package version, e.g.
-0.2.0-preview.1. A blank or mismatched confirmation skips the upload job.
+0.3.0-preview.1. A blank or mismatched confirmation skips the upload job.
 After partial success, retry only the missing channel. Registries can reject
 reuse of a version. Verify installation from a clean environment afterwards.
 
@@ -79,8 +79,8 @@ npm publish build/publish/*/bindings/*.tgz --ignore-scripts --dry-run --tag next
 
 The smoke test installs local packages and checks a CSV sum of 31 in each
 language. npm retrieves Koffi. Once published, verify previews with
-`pip install teebi-sql==0.2.0rc1`, `npm install teebi-sql@next` and
-`dotnet add package TeeBI.Sql --version 0.2.0-preview.1`.
+`pip install teebi-sql==0.3.0rc1`, `npm install teebi-sql@next` and
+`dotnet add package TeeBI.Sql --version 0.3.0-preview.1`.
 Use the unversioned commands for stable releases.
 
 ## Signed APT repository
@@ -97,7 +97,7 @@ staging directory before indexing if keeping past versions.
 
 ```sh
 python3 publish/prepare.py deb
-repo=build/publish/0.2.0-preview.1/apt
+repo=build/publish/0.3.0-preview.1/apt
 dpkg-deb --info "$repo"/*.deb
 bash publish/index-apt.sh "$repo"
 ```
