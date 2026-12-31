@@ -34,7 +34,7 @@ ORDER BY d.zone</code></pre>
 <h2>Where the shortcut ends</h2>
 <p>The roughly 19× speedup applies to this query. The <a href="https://github.com/Steema/TeeBI/commit/46fbe80">implementation</a> recognizes a single integer sum grouped by a right-hand column with a much smaller lookup table. A missing measure or a risk of losing numeric precision sends the operation back through the general path.</p>
 <p>A WHERE clause also changes the plan. To see the cost, compare the filtered and unfiltered versions in the <a href="sql-workloads.html">SQL workload comparison</a>. Keep the filter when your report needs it. Removing it changes the answer.</p>
-<p>These measurements use development code that is not included in the v0.2.0 binaries. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/BENCHMARKS.md">benchmark methodology and results</a>.</p>
+<p>The optimization is included in the v0.3.0 preview. The separate five-engine Windows benchmark measured 41.27 ms for the grouped JOIN. The 25.20 ms above comes from the paired before-and-after experiment. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/BENCHMARKS.md">benchmark methodology and results</a>.</p>
 </article>
 <aside>Next article · <a href="sql-workloads.html">What 15 SQL queries tell us about TeeBI-SQL</a></aside>
 <footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>

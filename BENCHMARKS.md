@@ -1,22 +1,24 @@
 # One million sales rows
 
-On this Windows machine, Polars was fastest for loading and querying. SQLite used the
-least peak memory. TeeBI-SQL loaded the CSV in 259 ms and took 550 ms for the
-join and aggregation. The join is the clearest opportunity for improvement.
+The grouped JOIN took **41.27 ms** in the v0.3.0 Win64 preview. The
+[previous v0.2.0 run](https://github.com/davidberneda/TeeBI-SQL/blob/a0bf623/BENCHMARKS.md)
+measured 549.71 ms. These are separate runs. For a paired comparison see
+[the JOIN experiment](https://berneda.com/teebi-sql/articles/join-performance.html).
+The grouped SUM optimization does not apply to a JOIN with WHERE.
 
 Median elapsed time in milliseconds, peak working set in MiB. Lower is better.
 
 | Engine | Init | CSV | Group | Filter | Join | Peak |
 |---|---:|---:|---:|---:|---:|---:|
-| TeeBI-SQL 0.2.0 | 43.71 | 259.00 | 100.54 | 14.09 | 549.71 | 118.39 |
-| DuckDB 2.0.1 | 277.01 | 234.83 | 15.37 | 2.84 | 17.83 | 100.77 |
-| SQLite 3.50.4 | 7.22 | 1470.52 | 546.81 | 42.66 | 670.63 | 40.81 |
-| Polars 2.2.0 | 631.69 | 31.86 | 5.07 | 1.26 | 14.13 | 228.75 |
-| pandas 3.1.2 | 1095.64 | 85.33 | 84.51 | 4.08 | 219.46 | 135.36 |
+| TeeBI-SQL 0.3.0 | 61.34 | 398.30 | 132.47 | 20.81 | 41.27 | 88.77 |
+| DuckDB 2.0.1 | 365.35 | 476.20 | 21.63 | 3.87 | 24.36 | 94.00 |
+| SQLite 3.50.4 | 11.36 | 2795.33 | 856.90 | 63.33 | 1112.55 | 40.73 |
+| Polars 2.2.0 | 826.52 | 42.12 | 8.08 | 1.08 | 24.18 | 262.64 |
+| pandas 3.1.2 | 1236.08 | 129.59 | 158.53 | 4.82 | 357.08 | 134.87 |
 
 ## Reproduce
 
-Use Windows x64, CPython 3.14.7 and the [v0.2.0 release](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.2.0).
+Use Windows x64, CPython 3.14.7 and the [v0.3.0 release](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.3.0).
 Place TeeBISQL.dll in `build/Win64`. From the repository root run
 
 ```powershell
@@ -42,7 +44,7 @@ The 7,893,095-byte CSV contains 20 regions and integer amounts from 1 to 1000
   to warm up and seven times for timing. The table shows medians across processes
   of each query median. Peak includes Python, imports and all operations.
   These numbers describe one workload and include wrapper overhead.
-- The Win64 TeeBI-SQL DLL is 5,067,776 bytes. For context the DuckDB and Polars
+- The Win64 TeeBI-SQL DLL is 5,092,864 bytes. For context the DuckDB and Polars
   native Python extensions were 45,141,504 and 163,447,808 bytes. These are
   individual files with different features and dependencies. SQLite ships with
   Python here and pandas distributes its code across multiple extensions.

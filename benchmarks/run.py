@@ -1,4 +1,4 @@
-"""Run from the repository root with the v0.2.0 library in build/Win64."""
+"""Run from the repository root with the v0.3.0 library in build/Win64."""
 import csv
 import json
 import os
@@ -30,7 +30,7 @@ def measure(name):
         import check
         db = check.open_db()
         assert db
-        version = "0.2.0"
+        version = "0.3.0"
         ready = start()
         if check.load(db, b"orders", os.fsencode(DATA)):
             raise ValueError(check.error(db))
