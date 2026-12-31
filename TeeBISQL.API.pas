@@ -4,7 +4,7 @@ unit TeeBISQL.API;
 
 interface
 
-uses System.SysUtils, BI.SQL.Script;
+uses {$IFDEF FPC}SysUtils,{$ELSE}System.SysUtils,{$ENDIF} BI.SQL.Script;
 
 type
   TSession=class(TSQLScript)
@@ -31,7 +31,11 @@ end;
 function Input(P:PAnsiChar):string;
 begin
   if P=nil then raise Exception.Create('Missing argument');
+  {$IFDEF FPC}
+  Result:=P;
+  {$ELSE}
   Result:=UTF8ToString(P);
+  {$ENDIF}
 end;
 
 function teebi_open:TSession; cdecl;

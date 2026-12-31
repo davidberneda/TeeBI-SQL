@@ -1,5 +1,24 @@
 # Building TeeBI-SQL
 
+## Linux x86-64 with Free Pascal (experimental)
+
+Use the matching TeeBI sources with `TEEBI_HEADLESS` support. The older
+TeeBI revision pinned for the Delphi release below predates these changes.
+On Debian 13 with Free Pascal 3.2.2, run from the TeeBI-SQL checkout:
+
+```sh
+sudo apt install fp-compiler fp-units-base fp-units-fcl fp-units-db fp-units-net fp-units-misc gcc libc6-dev binutils python3
+sh BuildFPC.sh ../BI
+python3 check.py build/linux64-fpc/libTeeBISQL.so --fpc
+```
+
+The shared library exposes the same C API and needs no Lazarus, LCL or
+graphical environment. The headless build supports CSV, TSV, text, JSON,
+XML, Markdown and BIData. It excludes HTML, GeoJSON and XLSX. Use the
+default test mode without `--fpc` for Delphi builds.
+
+## Delphi
+
 Use RAD Studio 13.2 command-line compilers on Windows. The default layout
 has BI and TeeBI-SQL as sibling checkouts. The build reads the engine sources
 directly from the TeeBI checkout. Version 0.2.0 uses [TeeBI 43e158a](https://github.com/Steema/TeeBI/commit/43e158a865df690cd641b62fd142471d7a22bedd).

@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 import sys
 
+fpc = __name__ == "__main__" and "--fpc" in sys.argv[2:]
 root = Path(__file__).resolve().parent
 if sys.platform == "win32":
     platform = f"Win{8 * c.sizeof(c.c_void_p)}"
@@ -73,20 +74,25 @@ def check_formats(db, folder):
     assert run(db, "select * from " + source(xml.name))[0]["rows"] == expected
     assert load(db, b"Imported", str(xml).encode()) == 0, error(db)
     assert run(db, "select * from Imported")[0]["rows"] == expected
-    geo = folder / "map.geojson"
-    geo.write_text('{"type":"FeatureCollection","features":[{"type":"Feature",'
-                   '"properties":{"city":"Paris"},"geometry":{"type":"Point",'
-                   '"coordinates":[2,48]}}]}', encoding="utf-8")
-    assert run(db, "select city,Longitude,Latitude from " + source(geo.name))[0]["rows"] == [
-        ["Paris", 2, 48]]
+    if not fpc:
+        geo = folder / "map.geojson"
+        geo.write_text('{"type":"FeatureCollection","features":[{"type":"Feature",'
+                       '"properties":{"city":"Paris"},"geometry":{"type":"Point",'
+                       '"coordinates":[2,48]}}]}', encoding="utf-8")
+        assert run(db, "select city,Longitude,Latitude from " + source(geo.name))[0]["rows"] == [
+            ["Paris", 2, 48]]
     sql = "select * from Sales"
     assert json.loads(formatted(db, sql, "json")) == run(db, sql)
     assert ET.fromstring(formatted(db, sql, "xml")).findtext("item/Amount") == "10"
-    assert "<table" in formatted(db, sql, "html")
+    if not fpc:
+        assert "<table" in formatted(db, sql, "html")
     assert "| Country |" in formatted(db, sql, "md")
     assert list(csv.reader(io.StringIO(formatted(db, sql, "TSV")), delimiter="\t"))[1] == ["UK", "10"]
     assert list(csv.reader(io.StringIO(formatted(db, "select * from t", "csv"))))[1][1] == 'Lleó "A"'
-    for fmt in ("csv", "tsv", "txt", "json", "md", "xml", "html", "htm", "bidata", "xlsx"):
+    formats = ["csv", "tsv", "txt", "json", "md", "xml", "bidata"]
+    if not fpc:
+        formats.extend(["html", "htm", "xlsx"])
+    for fmt in formats:
         dest = folder / ("copy." + fmt)
         assert export(db, sql.encode(), str(dest).encode()) == 0, (fmt, error(db))
         assert run(db, "select sum(Amount) from " + source(dest.name))[0]["rows"] == [[31]], fmt

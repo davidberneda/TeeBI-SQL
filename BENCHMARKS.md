@@ -99,3 +99,7 @@ Use the Python environment above and a Win64 DLL built from the indicated TeeBI 
 ~~~powershell
 build/bench-env/Scripts/python.exe -B benchmarks/syntax.py build/Win64/TeeBISQL.dll
 ~~~
+
+## Linux compiler comparison
+
+[Delphi 13.2 and Free Pascal 3.2.2 on the same Linux CPU](benchmarks/compilers.md)

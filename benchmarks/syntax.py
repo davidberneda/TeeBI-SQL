@@ -32,7 +32,7 @@ CASES = {
 ENGINES = ["SQLite", "TeeBI-SQL", "DuckDB", "Polars"]
 
 
-def connect(engine, dll):
+def connect(engine, dll, import_times=None):
     tables = {"orders": DATA, "zones": ZONES}
     if engine == "SQLite":
         import sqlite3
@@ -68,9 +68,12 @@ def connect(engine, dll):
     db = lib.teebi_open()
     if not db:
         raise RuntimeError("Cannot create session")
+    start = time.perf_counter_ns()
     for name, path in tables.items():
         if lib.teebi_import(db, name.encode(), str(path).encode()):
             raise ValueError(lib.teebi_error(db))
+    if import_times is not None:
+        import_times.append((time.perf_counter_ns() - start) / 1e6)
 
     def execute(sql):
         result = lib.teebi_query(db, sql.encode())

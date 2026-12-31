@@ -25,11 +25,12 @@ try {
         $extension = 'dylib'
         switch -Wildcard ($target) {
             'linux64' {
+                $options += @('-$R-', '-$Q-', '-DTEEBI_VERIFY_RELEASE')
                 $extension = 'so'
                 $arch = 'x86_64-linux-gnu'
                 $gcc = Get-ChildItem "$LinuxSDK\usr\lib\gcc\$arch" -Directory |
                     Sort-Object Name -Descending | Select-Object -First 1
-                $options = @("--syslibroot:$LinuxSDK",
+                $options += @("--syslibroot:$LinuxSDK",
                     "--libpath:$LinuxSDK\usr\lib\$arch;$LinuxSDK\lib\$arch;$($gcc.FullName)")
             }
             'osx*' {
