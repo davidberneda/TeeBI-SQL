@@ -37,7 +37,7 @@ ORDER BY c.Name;
 
 ## Examples by language
 
-[Python](examples/sales.py) · [C](examples/sales.c) · [C++](examples/sales.cpp) · [C#](examples/Sales.cs) · [Delphi](examples/Sales.dpr) · [Rust](examples/sales.rs)
+[Python](examples/sales.py) · [C](examples/sales.c) · [C++](examples/sales.cpp) · [C#](examples/Sales.cs) · [Delphi / Free Pascal](examples/Pascal/) · [Delphi C API](examples/Sales.dpr) · [Rust](examples/sales.rs)
 
 [Java](examples/Sales.java) · [Kotlin](examples/Sales.kt) · [Swift](examples/sales.swift) · [Dart / Flutter](examples/sales.dart) · [Node.js](examples/sales.cjs) · [PHP](examples/sales.php)
 

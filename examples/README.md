@@ -45,7 +45,7 @@ cpp-sales.exe
 
 ## Windows
 
-- [Delphi](Sales.dpr) uses the C ABI. Run `dcc64 Sales.dpr` and then `.\Sales.exe`.
+- [Delphi and Free Pascal](Pascal/) use a single class to manage the session and result buffers. The [low-level Delphi example](Sales.dpr) calls the C API directly. Run `dcc64 Sales.dpr` and then `.\Sales.exe`.
 - [C#](Sales.cs) uses P/Invoke. With the .NET 10 SDK, run `dotnet run --file Sales.cs` with the DLL directory on PATH. Alternatively, in PowerShell 7 x64, run the following from a fresh session.
 
 ```powershell
