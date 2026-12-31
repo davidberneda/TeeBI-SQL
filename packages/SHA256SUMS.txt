@@ -1,0 +1,7 @@
+254de5f20af9ce6fcf166274933fc7e53037cf274a9edd03745c48365365ab40  TeeBI-SQL-0.2.0-windows-x64.zip
+676c311080857e56c57fb3e6eca88304998f6cdaed74a5a05c0219ec10453d0b  TeeBI-SQL-0.2.0-macos-arm64.zip
+6fd700b1b2176050c3d53cc9ba93f38f2528e1b658de021df2d179d58d0894bd  TeeBI-SQL-0.2.0-macos-x64.zip
+852c2a1af2ebb5ed39836a013880ac942fd52c98a01b4d454bc99a2b538fbd18  TeeBI-SQL-0.2.0-windows-x86.zip
+96c86127b375e3952837f2d34498e8dea8e658139f932f85861afae519301a15  TeeBI-SQL-0.2.0-android-arm64-v8a.zip
+b0dfa277aca31d49ca05431789bdce101691bddecbdebb3cb73ac5adf96bd7a2  TeeBI-SQL-0.2.0-android-armeabi-v7a.zip
+b6c39db8214099c766d99cd1763c8baf149eb9d3f804efe5348fdefdecc8729c  TeeBI-SQL-0.2.0-linux-x64.zip

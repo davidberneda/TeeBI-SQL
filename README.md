@@ -2,7 +2,7 @@
 
 Query files with SQL inside your application. One shared library, no database server. [See input and output formats](docs/files.md).
 
-[Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
+[Install Python, Node.js or .NET](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
 
 ```sql
 SELECT c.Name, SUM(s.Amount) AS Total
