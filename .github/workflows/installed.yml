@@ -41,20 +41,23 @@ jobs:
           Invoke-WebRequest "$base/$file" -OutFile $file
           if ((Get-FileHash $file).Hash -ne $hash) { throw 'Checksum mismatch' }
           python -c "import sys; sys.path.insert(0,'publish'); import prepare as p; p.write_manifests(p.Path('$file'),p.Path('test'))"
-      - name: Update older WinGet clients for manifest schema 1.28
-        timeout-minutes: 4
-        run: |
-          if ([version]((winget --version).TrimStart('v')) -lt [version]'1.28.0') {
-            Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
-            Repair-WinGetPackageManager -AllUsers -Latest
-          }
       - name: Validate on the disposable runner
         timeout-minutes: 2
         run: |
-          winget --version
+          $version = [version]((winget --version).TrimStart('v'))
           $manifest = (Get-ChildItem test -Recurse -Filter *.installer.yaml).DirectoryName
-          winget validate --manifest $manifest --disable-interactivity
-          if ($LASTEXITCODE) { throw 'Validation failed' }
+          $report = winget validate --manifest $manifest --disable-interactivity
+          $code = $LASTEXITCODE
+          $report
+          if ($code) {
+            # WinGet 1.11 validates against its bundled schema and warns about 1.28 URLs.
+            $headers = @($report | Where-Object { $_ -match '^Manifest Warning: The schema header URL does not match the expected pattern' })
+            if ($version -ge [version]'1.28.0' -or $headers.Count -ne 3 -or
+                $report[0] -ne 'Manifest validation succeeded with warnings.' -or
+                @($report | Where-Object { $_ -match '^Manifest Warning:' }).Count -ne 3) {
+              throw 'Validation failed'
+            }
+          }
           winget settings --enable LocalManifestFiles
       - name: Install using the local manifests
         timeout-minutes: 3
