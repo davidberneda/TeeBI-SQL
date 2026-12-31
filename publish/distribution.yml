@@ -1,0 +1,139 @@
+name: TeeBI-SQL distribution
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Prepare all artifacts or additionally publish selected language packages
+        type: choice
+        options: [prepare, pypi, npm, nuget, bindings]
+        default: prepare
+      confirm:
+        description: For uploads only, enter the exact package version from the preparation run
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: teebi-sql-distribution
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.version.outputs.package }}
+      channel: ${{ steps.version.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - id: version
+        working-directory: publish
+        run: |
+          python -c 'from prepare import package,preview; print("package="+package); print("channel="+("next" if preview else "latest"))' >> "$GITHUB_OUTPUT"
+      - name: Build and verify language packages
+        run: |
+          python -m pip install wheel twine
+          python publish/prepare.py bindings
+          python -m twine check --strict build/publish/*/bindings/*.whl
+          npm publish build/publish/*/bindings/*.tgz --dry-run --ignore-scripts --tag "${{ steps.version.outputs.channel }}"
+          python publish/smoke.py
+      - name: Build native Linux package and tap formula
+        run: |
+          python publish/prepare.py deb
+          dpkg-deb -x build/publish/*/apt/*.deb build/extracted
+          python check.py build/extracted/usr/lib/x86_64-linux-gnu/libTeeBISQL.so
+          python publish/prepare.py brew
+          ruby -c build/publish/*/Formula/teebi-sql.rb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: build/publish/
+          if-no-files-found: error
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: build/publish
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: python publish/smoke.py
+      - name: Build installer and WinGet manifests
+        run: |
+          if (!(Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
+            choco install innosetup -y --no-progress
+          }
+          python publish/prepare.py windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = Get-Item build/publish/*/windows/*-setup.exe
+          $dest = "$env:RUNNER_TEMP\teebi-check"
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dest`"" -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode) { throw "Installation failed" }
+          python check.py "$dest/TeeBISQL.dll"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winget
+          path: |
+            build/publish/*/windows/*-setup.exe
+            build/publish/*/manifests/
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, windows]
+    if: inputs.target != 'prepare' && github.ref == 'refs/heads/main' && inputs.confirm == needs.prepare.outputs.package
+    runs-on: ubuntu-latest
+    environment: registries
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select wheels
+        run: mkdir wheels && cp dist/*/bindings/*.whl wheels/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: inputs.target == 'pypi' || inputs.target == 'bindings'
+        with:
+          packages-dir: wheels/
+      - name: npm
+        if: inputs.target == 'npm' || inputs.target == 'bindings'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish dist/*/bindings/*.tgz --ignore-scripts --access public --tag "${{ needs.prepare.outputs.channel }}"
+      - name: NuGet
+        if: inputs.target == 'nuget' || inputs.target == 'bindings'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push dist/*/bindings/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

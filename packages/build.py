@@ -1,5 +1,6 @@
 """Build preview packages from verified GitHub release archives."""
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,8 +10,13 @@ import zipfile
 
 src = Path(__file__).resolve().parent
 repo = src.parent
-archives = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build/artifacts/v0.2.0"
-out = repo / "build/packages"
+config = json.loads((repo / "publish/release.json").read_text())
+version = config["version"]
+preview = config["preview"]
+py_version = version + (f"rc{preview}" if preview else "")
+package_version = version + (f"-preview.{preview}" if preview else "")
+archives = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / f"build/artifacts/v{version}"
+out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else repo / "build/packages"
 out.mkdir(parents=True, exist_ok=True)
 checks = {name: digest for digest, name in
           (line.split() for line in (src / "SHA256SUMS.txt").read_text().splitlines())}
@@ -54,7 +60,7 @@ def run(args, cwd):
 def wheel(root, tag, file, binary, notice):
     folder = root / tag
     package = folder / "teebi"
-    info = folder / "teebi_sql-0.2.0rc1.dist-info"
+    info = folder / f"teebi_sql-{py_version}.dist-info"
     package.mkdir(parents=True)
     info.mkdir()
     shutil.copy(src / "python/__init__.py", package)
@@ -64,7 +70,7 @@ def wheel(root, tag, file, binary, notice):
         f"Wheel-Version: 1.0\nGenerator: TeeBI-SQL\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n",
         encoding="utf-8")
     (info / "METADATA").write_text(
-        f"Metadata-Version: 2.3\nName: teebi-sql\nVersion: 0.2.0rc1\nSummary: {summary}\n"
+        f"Metadata-Version: 2.3\nName: teebi-sql\nVersion: {py_version}\nSummary: {summary}\n"
         f"Project-URL: Source, {url}\nLicense: MIT\nRequires-Python: >=3.9\n"
         "Description-Content-Type: text/markdown\n\n" + intro + examples["python"] + "\n",
         encoding="utf-8")
@@ -76,11 +82,15 @@ with tempfile.TemporaryDirectory() as work:
     for name in ("node", "dotnet"):
         shutil.copytree(src / name, root / name, ignore=shutil.ignore_patterns("bin", "obj", "node_modules"))
         (root / name / "README.md").write_text(intro + examples[name] + "\n", encoding="utf-8")
+    manifest = root / "node/package.json"
+    metadata = json.loads(manifest.read_text())
+    metadata["version"] = package_version
+    manifest.write_text(json.dumps(metadata, indent=2) + "\n")
     for os_name, rid, tag, file in [
         ("windows", "win-x64", "win_amd64", "TeeBISQL.dll"),
         ("linux", "linux-x64", "manylinux_2_34_x86_64", "libTeeBISQL.so")
     ]:
-        archive = archives / f"TeeBI-SQL-0.2.0-{os_name}-x64.zip"
+        archive = archives / f"TeeBI-SQL-{version}-{os_name}-x64.zip"
         if hashlib.sha256(archive.read_bytes()).hexdigest() != checks[archive.name]:
             raise ValueError(f"Checksum mismatch: {archive}")
         with zipfile.ZipFile(archive) as z:
@@ -95,4 +105,4 @@ with tempfile.TemporaryDirectory() as work:
         (native / file).write_bytes(binary)
         wheel(root, tag, file, binary, notice)
     run([shutil.which("npm.cmd") or "npm", "pack", "--pack-destination", str(out)], root / "node")
-    run(["dotnet", "pack", "-c", "Release", "-o", str(out), "-p:NuGetAudit=false"], root / "dotnet")
+    run(["dotnet", "pack", "-c", "Release", "-o", str(out), "-p:NuGetAudit=false", f"-p:PackageVersion={package_version}"], root / "dotnet")
