@@ -66,13 +66,24 @@ jobs:
           # Avoid reliance on the Delivery Optimization service in hosted VMs.
           $settings = (winget settings export | ConvertFrom-Json).userSettingsFile
           Set-Content -LiteralPath $settings -Value '{"network":{"downloader":"wininet"}}'
-          winget install --manifest $manifest --silent --accept-source-agreements --accept-package-agreements --disable-interactivity --verbose-logs
+          $argsList = @('install','--manifest',$manifest,'--silent','--accept-source-agreements',
+                        '--accept-package-agreements','--disable-interactivity','--verbose-logs',
+                        '--log',"$env:RUNNER_TEMP\teebi-inno.log")
+          $process = Start-Process -FilePath winget.exe -ArgumentList $argsList -PassThru -NoNewWindow
+          if (!$process.WaitForExit(60000)) {
+            Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,MainWindowTitle
+            Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'teebi|setup' } |
+              Select-Object Name,CommandLine
+            throw 'WinGet did not finish in one minute'
+          }
+          if ($process.ExitCode) { throw "Install failed with code $($process.ExitCode)" }
       - name: Diagnose failed installation
         if: failure()
         run: |
           $log = Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_*\LocalState\DiagOutputDir\*.log" |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
           if ($log) { Get-Content $log.FullName -Tail 35 | Where-Object { $_ -notmatch "https?:|[Tt]oken|[Aa]uthorization" } }
+          if (Test-Path "$env:RUNNER_TEMP\teebi-inno.log") { Get-Content "$env:RUNNER_TEMP\teebi-inno.log" -Tail 20 }
       - name: Run SQL queries against the installed library
         run: python check.py "$env:LOCALAPPDATA\Programs\TeeBI-SQL\TeeBISQL.dll"
       - name: Uninstall by Inno Setup product code
