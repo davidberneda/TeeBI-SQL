@@ -1,9 +1,15 @@
 name: Test published installation channels
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      windows_only:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   tap:
+    if: ${{ !inputs.windows_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -35,15 +41,21 @@ jobs:
           Invoke-WebRequest "$base/$file" -OutFile $file
           if ((Get-FileHash $file).Hash -ne $hash) { throw 'Checksum mismatch' }
           python -c "import sys; sys.path.insert(0,'publish'); import prepare as p; p.write_manifests(p.Path('$file'),p.Path('test'))"
-      - name: Test local manifests on the disposable runner
+      - name: Validate on the disposable runner
+        timeout-minutes: 2
         run: |
+          winget --version
           $manifest = (Get-ChildItem test -Recurse -Filter *.installer.yaml).DirectoryName
-          winget validate --manifest $manifest
+          winget validate --manifest $manifest --disable-interactivity
           if ($LASTEXITCODE) { throw 'Validation failed' }
           winget settings --enable LocalManifestFiles
-          if ($LASTEXITCODE) { throw 'Cannot test a local manifest' }
+      - name: Install using the local manifests
+        timeout-minutes: 3
+        run: |
+          $manifest = (Get-ChildItem test -Recurse -Filter *.installer.yaml).DirectoryName
           winget install --manifest $manifest --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
-          if ($LASTEXITCODE) { throw 'Install failed' }
-          python check.py "$env:LOCALAPPDATA\Programs\TeeBI-SQL\TeeBISQL.dll"
-          if ($LASTEXITCODE) { throw 'Query failed' }
-          winget uninstall --manifest $manifest --silent --disable-interactivity
+      - name: Run SQL queries against the installed library
+        run: python check.py "$env:LOCALAPPDATA\Programs\TeeBI-SQL\TeeBISQL.dll"
+      - name: Uninstall by Inno Setup product code
+        timeout-minutes: 2
+        run: winget uninstall --product-code Steema.TeeBI-SQL_is1 --silent --disable-interactivity --accept-source-agreements
