@@ -5,7 +5,7 @@
 <title>TeeBI-SQL | Query CSV, JSON, Excel and XML with SQL</title>
 <meta name="description" content="Try the embedded TeeBI-SQL engine in your browser. Join CSV and JSON files, explore sample queries and compare results on one million rows.">
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<script defer src="app.js?v=pascal1"></script>
 <header><nav><strong><i></i>TeeBI-SQL</strong><a href="articles/">Articles</a><a href="#speed">Benchmarks</a><a href="https://github.com/davidberneda/TeeBI-SQL">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
@@ -36,8 +36,9 @@
 <tr><td>Debian / Ubuntu amd64</td><td><a href="apt/teebi-sql_0.3.0~rc1-1_amd64.deb" download>Download .deb</a> · <a href="apt/">Install guide</a></td></tr>
 </tbody></table></div>
 <p>Save the sample files in your working directory and choose a language for the query above. <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Package examples</a></p>
-<select aria-label="Programming language" id="lang"><option>Python</option><option>Node.js</option><option>C#</option></select>
+<select aria-label="Programming language" id="lang"><option>Python</option><option>Node.js</option><option>C#</option><option>Delphi / Free Pascal</option></select>
 <pre id="snippet"></pre>
+<p><a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples/Pascal">Delphi / Free Pascal demo</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/Pascal/TeeBISQL.Client.pas">TTeeBISQL class</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.3.0/TeeBI-SQL-0.3.0-Pascal-demo.zip">Download source and sample CSV ↓</a>. Add the <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.3.0">native library</a> for your platform. For Excel files, choose the Delphi build.</p>
 <a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples">More languages and examples ↗</a></section>
 <section id="speed"><small>BENCHMARKS</small><h2>One million rows</h2>
 <p>TeeBI-SQL v0.3.0 preview. Median times in milliseconds on Windows x64. Queries run in memory after loading the CSV. Lower is faster.</p>

@@ -23,10 +23,25 @@ function select(kind) {
 }
 function snippet() {
   const q = JSON.stringify(sql.value);
+  const pascal = sql.value.split(/\r?\n/).map(line => "'" + line.replaceAll("'", "''") + "'").join(' + #10 +\n      ');
   get('snippet').textContent = [
     'import teebi\n\nsql = '+q+'\nprint(teebi.query(sql)[0]["rows"])',
     "const { query } = require('teebi-sql');\n\nconst sql = "+q+";\nconsole.log(query(sql)[0].rows);",
-    'var sql = '+q+';\nConsole.WriteLine(TeeBI.Sql.Query(sql));'
+    'var sql = '+q+';\nConsole.WriteLine(TeeBI.Sql.Query(sql));',
+    `program QueryFiles;
+{$IFDEF FPC}{$mode delphiunicode}{$ELSE}{$APPTYPE CONSOLE}{$ENDIF}
+uses TeeBISQL.Client;
+
+var DB: TTeeBISQL;
+begin
+  DB := TTeeBISQL.Create;
+  try
+    Writeln(DB.Query(
+      ${pascal}));
+  finally
+    DB.Free;
+  end;
+end.`
   ][get('lang').selectedIndex];
 }
 async function run() {

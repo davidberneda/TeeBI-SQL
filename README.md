@@ -37,7 +37,9 @@ ORDER BY c.Name;
 
 ## Examples by language
 
-[Python](examples/sales.py) · [C](examples/sales.c) · [C++](examples/sales.cpp) · [C#](examples/Sales.cs) · [Delphi / Free Pascal](examples/Pascal/) · [Delphi C API](examples/Sales.dpr) · [Rust](examples/sales.rs)
+[Delphi / Free Pascal demo](examples/Pascal/QuerySales.dpr) · [TTeeBISQL class](examples/Pascal/TeeBISQL.Client.pas) · [Download Pascal demo](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.3.0/TeeBI-SQL-0.3.0-Pascal-demo.zip) · [Build instructions](examples/Pascal/)
+
+[Python](examples/sales.py) · [C](examples/sales.c) · [C++](examples/sales.cpp) · [C#](examples/Sales.cs) · [Delphi C API](examples/Sales.dpr) · [Rust](examples/sales.rs)
 
 [Java](examples/Sales.java) · [Kotlin](examples/Sales.kt) · [Swift](examples/sales.swift) · [Dart / Flutter](examples/sales.dart) · [Node.js](examples/sales.cjs) · [PHP](examples/sales.php)
 
