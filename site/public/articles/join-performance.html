@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://berneda.com/teebi-sql/articles/join-performance.html">
+<title>How one grouped join went from 481 ms to 25 ms | TeeBI-SQL</title>
+<meta name="description" content="A million orders belong to twenty regions. The report needs just four totals. Why were we building a million rows to answer it?">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="articles.css">
+</head>
+<body>
+<header><nav><strong><i></i>TeeBI-SQL</strong><a href="./">Articles</a><a href="https://berneda.com/teebi-sql/">Playground ↗</a></nav></header>
+<main>
+<article>
+<small>04 &nbsp; / &nbsp; DEVELOPMENT BUILD · 46fbe80</small>
+<h1>How one grouped join went from 481 ms to 25 ms</h1>
+<p class="lead">A million orders belong to twenty regions. The report needs just four totals. Why were we building a million rows to answer it?</p>
+<p>Each order has a region code and an integer amount. A small lookup table assigns each region to a zone. The query looks like a typical sales report.</p>
+<pre><code>SELECT d.zone, SUM(o.amount) AS total
+FROM orders o
+JOIN zones d ON o.region = d.code
+GROUP BY d.zone
+ORDER BY d.zone</code></pre>
+<p>On the test machine, the original engine spent 481.41 ms on this query. It already used a hash table to match the keys. The expensive part was what happened after each match.</p>
+<h2>What happens to a matching order?</h2>
+<p>The original implementation copied every matching pair into a new table, growing it as more orders arrived. Only after the last match could the summary code group those rows by zone. In this example the temporary table contained a million rows, including both copies of the matching region code.</p>
+<p>The revised general join stores row positions first and copies columns into a table of the required size. Integer keys stay integers during lookup. Our example uses text keys, though, so the change that matters most here is how we add the amounts.</p>
+<h2>Keep a subtotal for each matching lookup row</h2>
+<p>Imagine three orders worth 10, 15 and 20 in region R01. They all match the same row of the region table. That row can carry a subtotal of 45 into the final grouping step. If R05 belongs to the same zone, its subtotal joins the 45 when the engine calculates the zone total.</p>
+<p>For this input, at most twenty rows reach the final grouping step. Keeping a subtotal per lookup row also preserves duplicate matches. Two matching lookup rows must each receive the order amount.</p>
+<table><thead><tr><th>Win64 build</th><th>Median</th><th>Process peak</th></tr></thead><tbody><tr><td>43e158a</td><td>481.41 ms</td><td>118.2 MiB</td></tr><tr class="tee"><td>46fbe80</td><td>25.20 ms</td><td>91.1 MiB</td></tr></tbody></table>
+<p>We used the same seeded million-row CSV in both builds. Each of three fresh processes loaded the data before timing, warmed up the query and timed seven calls. The table reports the median of those process medians. Peak memory covers the whole benchmark process, including Python. Both builds returned the same four totals.</p>
+<h2>Where the shortcut ends</h2>
+<p>The roughly 19× speedup applies to this query. The <a href="https://github.com/Steema/TeeBI/commit/46fbe80">implementation</a> recognizes a single integer sum grouped by a right-hand column with a much smaller lookup table. A missing measure or a risk of losing numeric precision sends the operation back through the general path.</p>
+<p>A WHERE clause also changes the plan. To see the cost, compare the filtered and unfiltered versions in the <a href="sql-workloads.html">SQL workload comparison</a>. Keep the filter when your report needs it. Removing it changes the answer.</p>
+<p>These measurements use development code that is not included in the v0.2.0 binaries. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/BENCHMARKS.md">benchmark methodology and results</a>.</p>
+</article>
+<aside>Next article · <a href="sql-workloads.html">What 15 SQL queries tell us about TeeBI-SQL</a></aside>
+<footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://berneda.com/teebi-sql/articles/sql-workloads.html">
+<title>What 15 SQL queries tell us about TeeBI-SQL | TeeBI-SQL</title>
+<meta name="description" content="A filter can reduce the number of matching orders and still make a report slower. We ran the same SQL on four engines to see where that happens.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="articles.css">
+</head>
+<body>
+<header><nav><strong><i></i>TeeBI-SQL</strong><a href="./">Articles</a><a href="https://berneda.com/teebi-sql/">Playground ↗</a></nav></header>
+<main>
+<article>
+<small>05 &nbsp; / &nbsp; DEVELOPMENT BUILD · 46fbe80</small>
+<h1>What 15 SQL queries tell us about TeeBI-SQL</h1>
+<p class="lead">A filter can reduce the number of matching orders and still make a report slower. We ran the same SQL on four engines to see where that happens.</p>
+<p>We generated one million sales with integer amounts from 1 to 1,000 and twenty region codes. A second table maps each code to one of four zones. All data was in memory before timing began. The experiment measures what happens when an application asks its next question.</p>
+<h2>One extra line changes the plan</h2>
+<pre><code>SELECT d.zone, SUM(o.amount) AS total
+FROM orders o
+JOIN zones d ON o.region = d.code
+WHERE o.amount &gt;= 950
+GROUP BY d.zone
+ORDER BY d.zone</code></pre>
+<p>Without the WHERE line, TeeBI-SQL took 28.03 ms. With the line, it took 515.76 ms. The second version keeps about five percent of orders. Why does it cost more?</p>
+<p>The unfiltered query qualifies for <a href="join-performance.html">partial aggregation</a>. The filtered version builds the joined table first and then filters it. The other engines in this run were faster with the filter. That makes this a useful case to keep in the benchmark as the implementation evolves.</p>
+<h2>All fifteen measurements</h2>
+<p>Median time in milliseconds, including conversion of the result to Python. Scroll horizontally on narrow screens.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Query</th><th>TeeBI</th><th>DuckDB</th><th>Polars SQL</th><th>SQLite</th></tr></thead><tbody>
+<tr><td>COUNT(*)</td><td>11.38</td><td>0.99</td><td>1.02</td><td>0.14</td></tr>
+<tr><td>SUM</td><td>21.96</td><td>2.29</td><td>1.20</td><td>41.39</td></tr>
+<tr><td>MIN and MAX</td><td>37.95</td><td>2.16</td><td>0.78</td><td>74.46</td></tr>
+<tr><td>SUM with filter</td><td>14.12</td><td>3.56</td><td>1.26</td><td>55.91</td></tr>
+<tr><td>BETWEEN</td><td>21.16</td><td>5.04</td><td>2.12</td><td>71.04</td></tr>
+<tr><td>AND</td><td>229.66</td><td>7.51</td><td>1.84</td><td>69.65</td></tr>
+<tr><td>LIKE</td><td>159.13</td><td>6.49</td><td>3.82</td><td>73.40</td></tr>
+<tr><td>DISTINCT</td><td>263.88</td><td>14.81</td><td>55.77</td><td>541.70</td></tr>
+<tr><td>Top ten</td><td>378.32</td><td>5.28</td><td>3.73</td><td>81.04</td></tr>
+<tr><td>20 groups</td><td>103.22</td><td>17.54</td><td>7.68</td><td>643.56</td></tr>
+<tr><td>1,000 groups</td><td>101.51</td><td>5.49</td><td>6.55</td><td>508.63</td></tr>
+<tr><td>HAVING</td><td>90.42</td><td>16.30</td><td>5.56</td><td>612.14</td></tr>
+<tr><td>Join and count</td><td>133.50</td><td>15.19</td><td>10.27</td><td>243.31</td></tr>
+<tr><td>Join and sum</td><td>28.03</td><td>21.86</td><td>19.69</td><td>694.64</td></tr>
+<tr><td>Filtered join</td><td>515.76</td><td>15.28</td><td>6.89</td><td>59.67</td></tr></tbody></table></div>
+<h2>Which numbers matter to an application?</h2>
+<p>For a country selector, DISTINCT and ORDER BY are good starting points. For a sales dashboard, look at grouping and HAVING. If the screen shows the ten largest amounts, test the top-ten query itself. A fast SUM tells you very little about how quickly an engine can return those ten rows.</p>
+<p>TeeBI-SQL completed the twenty-group summary in about 103 ms, compared with 644 ms for SQLite. DuckDB and Polars SQL completed it in about 18 and 8 ms. For the top ten, SQLite also finished ahead of TeeBI-SQL. The relative order depends on the work the screen actually requests.</p>
+<h2>How to read the comparison</h2>
+<p>We used Windows x64, Python 3.14.7, TeeBI revision 46fbe80, SQLite 3.50.4, DuckDB 2.0.1 and Polars SQL 2.2.0. For each engine we ran three fresh processes in rotating order. Each query ran once to warm up and five times for measurement. The table shows the median of the three process medians.</p>
+<p>All fifteen ordered outputs agreed with SQLite in every trial. This dataset has no missing values and the region codes are short. A wider table, longer strings or different key frequencies could change the results. The numbers here come from a separate run from the before-and-after join experiment.</p>
+<p>These measurements use development code that is not included in the v0.2.0 binaries. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/BENCHMARKS.md">benchmark methodology and results</a>.</p>
+</article>
+<aside><a href="./">Back to all articles</a></aside>
+<footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>
+</main>
+</body>
+</html>

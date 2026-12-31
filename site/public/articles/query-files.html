@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://berneda.com/teebi-sql/articles/query-files.html">
+<title>One SQL query for CSV, JSON, Excel and XML | TeeBI-SQL</title>
+<meta name="description" content="A supplier switches from CSV to Excel. What has to change in the monthly sales report? With these four sample files, just the filename.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="articles.css">
+</head>
+<body>
+<header><nav><strong><i></i>TeeBI-SQL</strong><a href="./">Articles</a><a href="https://berneda.com/teebi-sql/">Playground ↗</a></nav></header>
+<main>
+<article>
+<small>01 &nbsp; / &nbsp; v0.2.0 PREVIEW</small>
+<h1>One SQL query for CSV, JSON, Excel and XML</h1>
+<p class="lead">A supplier switches from CSV to Excel. What has to change in the monthly sales report? With these four sample files, just the filename.</p>
+<p>Take eight sales from four countries. Each sale has a country and an amount. Before choosing a file reader, write down the question the report needs to answer. How much did each country sell?</p>
+<h2>Start with the CSV</h2>
+<p>Download the <a href="../samples/sales.csv" download>sales CSV</a> and save it in the working directory of your program. The filename goes in single quotes where a table name would usually go.</p>
+<pre><code>SELECT Country, SUM(Amount) AS Total
+FROM 'sales.csv'
+GROUP BY Country
+HAVING SUM(Amount) &gt; 0
+ORDER BY Country</code></pre>
+<p>This report shows countries with positive totals. Spain has two sales, 120 and 45, so its row should read 165. That gives us a quick check on both the import and the grouping.</p>
+<table><thead><tr><th>Country</th><th>Total</th></tr></thead><tbody><tr><td>France</td><td>175</td></tr><tr><td>Italy</td><td>235</td></tr><tr><td>Portugal</td><td>185</td></tr><tr><td>Spain</td><td>165</td></tr></tbody></table>
+<h2>Make the change testable</h2>
+<p>Put <a href="../samples/sales.xlsx" download>sales.xlsx</a>, <a href="../samples/sales.json" download>sales.json</a> and <a href="../samples/sales.xml" download>sales.xml</a> beside the CSV. Install the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Python wheel for your platform</a>. The preview wheels support Windows and Linux x64.</p>
+<pre><code class="python">import teebi
+
+expected = [["France", 175], ["Italy", 235],
+            ["Portugal", 185], ["Spain", 165]]
+
+for ext in ("csv", "xlsx", "json", "xml"):
+    sql = f"""SELECT Country, SUM(Amount) AS Total
+              FROM 'sales.{ext}'
+              GROUP BY Country
+              HAVING SUM(Amount) &gt; 0
+              ORDER BY Country"""
+    rows = teebi.query(sql)[0]["rows"]
+    assert rows == expected, (ext, rows)
+    print(ext, rows)</code></pre>
+<p>The check compares every row. A grand total alone would miss a sale credited to the wrong country.</p>
+<h2>What has to stay the same?</h2>
+<p>The four files describe the same table. The workbook has one populated sheet, the JSON is an array of records and the XML repeats one element per sale. If the supplier renames Amount to Revenue, update the query. If the workbook gains a second populated sheet, first extract the sheet you need.</p>
+<p>The example chooses filenames from a fixed list. Keep that boundary when building an application. A person who controls the SQL can ask the library to read files accessible to your process.</p>
+<p>In the <a href="https://berneda.com/teebi-sql/">online playground</a>, try a minimum amount of 100. Spain now has 120 and France drops out. Switch formats and check that the answer stays the same.</p>
+</article>
+<aside>Next article · <a href="xml-markdown.html">Join XML orders with a Markdown table</a></aside>
+<footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>
+</main>
+</body>
+</html>

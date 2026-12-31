@@ -51,3 +51,4 @@ textarea{font-size:13px}
 th,td{padding:8px}
 .hero a{font-size:14px}
 }
+@media(max-width:420px){nav{height:auto;padding:12px 0;gap:8px 18px}nav strong{flex-basis:100%}}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://berneda.com/teebi-sql/articles/xml-markdown.html">
+<title>Join XML orders with a Markdown table | TeeBI-SQL</title>
+<meta name="description" content="An order feed gives you IDs and amounts. The team responsible for shipping keeps its regional assignments in a Markdown document. Can the two files produce a report together?">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="articles.css">
+</head>
+<body>
+<header><nav><strong><i></i>TeeBI-SQL</strong><a href="./">Articles</a><a href="https://berneda.com/teebi-sql/">Playground ↗</a></nav></header>
+<main>
+<article>
+<small>02 &nbsp; / &nbsp; v0.2.0 PREVIEW</small>
+<h1>Join XML orders with a Markdown table</h1>
+<p class="lead">An order feed gives you IDs and amounts. The team responsible for shipping keeps its regional assignments in a Markdown document. Can the two files produce a report together?</p>
+<p>For three orders, a spreadsheet and a little copying would work. The awkward part comes next week, when the XML changes and somebody has to remember which cells to replace. We can keep the mapping in a readable file and repeat a single query.</p>
+<h2>Two files with one shared key</h2>
+<p>In <a href="../samples/orders.xml" download>orders.xml</a>, the ID is an attribute. The amount is a child element. TeeBI-SQL reads both as columns for this flat record structure.</p>
+<pre><code>&lt;orders&gt;
+  &lt;order id="1"&gt;&lt;Country&gt;UK&lt;/Country&gt;&lt;Amount&gt;10&lt;/Amount&gt;&lt;/order&gt;
+  &lt;order id="2"&gt;&lt;Country&gt;UK&lt;/Country&gt;&lt;Amount&gt;20&lt;/Amount&gt;&lt;/order&gt;
+  &lt;order id="3"&gt;&lt;Country&gt;US&lt;/Country&gt;&lt;Amount&gt;1&lt;/Amount&gt;&lt;/order&gt;
+&lt;/orders&gt;</code></pre>
+<p>The team assigns each order to a region in <a href="../samples/regions.md" download>regions.md</a>. The entire file is a single Markdown table.</p>
+<pre><code>| ID | Region |
+| --- | --- |
+| 1 | North |
+| 2 | South |
+| 3 | North |</code></pre>
+<h2>Generate the report</h2>
+<p>Save both files together and run this Python example from their directory with the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">preview package</a> installed.</p>
+<pre><code class="python">import teebi
+
+sql = """SELECT r.Region, SUM(o.Amount) AS Total
+         FROM 'orders.xml' o
+         JOIN 'regions.md' r ON o.id = r.ID
+         GROUP BY r.Region
+         ORDER BY r.Region"""
+
+print(teebi.query(sql, "md"))</code></pre>
+<p>The result is ready to paste into an issue or a weekly report.</p>
+<pre><code>| Region | Total |
+| --- | --- |
+| North | 11 |
+| South | 20 |</code></pre>
+<h2>Check the mapping before trusting the total</h2>
+<p>Change the last assignment from North to South. The totals become 10 and 21. Together they still add up to 31.</p>
+<p>Now consider a missing assignment. This is an inner join, so deleting the row for order 3 removes that order from the report. Duplicating the row counts it twice. If each order belongs to exactly one region, check that every ID appears exactly once in the mapping. Comparing totals is a useful first check, though two errors can cancel each other out.</p>
+<p>For a spreadsheet deliverable, the native API can run the same SQL through <code>teebi_export</code> with an <code>.xlsx</code> destination. The input files stay as they are.</p>
+</article>
+<aside>Next article · <a href="native-library.html">What crosses the boundary of a Delphi SQL library?</a></aside>
+<footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>
+</main>
+</body>
+</html>

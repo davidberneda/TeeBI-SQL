@@ -13,3 +13,5 @@ Run the worker with a low-privilege account. Limit request rates and concurrent
 processes at the host for public traffic. CPU, address space and wall time
 limits apply per invocation. Test with python3 -I -B site/worker.py restaurants 999
 from the private directory. Expect four boroughs.
+
+The [articles](public/articles/) share the playground stylesheet and samples. Publish the contents of public/ together. The server worker and native library stay outside the document root.

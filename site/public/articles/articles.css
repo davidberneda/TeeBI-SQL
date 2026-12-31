@@ -1,0 +1,25 @@
+main,nav{max-width:780px}
+main{font-size:18px;line-height:1.68;padding-bottom:24px}
+article{margin:54px 0 32px}
+h1{font-size:clamp(35px,5.6vw,57px);text-wrap:balance}
+h2{font-size:clamp(25px,4vw,32px);margin-top:42px}
+p{color:#304860}
+.lead{font-size:1.2em;line-height:1.5;border-left:4px solid #129486;padding-left:20px;margin:26px 0 36px}
+.card{margin:20px 0;padding:24px 30px}
+.card h2{margin-top:8px;font-size:26px}
+.card a{text-decoration:none}
+.card a:hover{text-decoration:underline}
+.card p{margin:10px 0 0}
+pre{white-space:pre;overflow-x:auto;font-size:15px}
+p code{font-size:.92em;overflow-wrap:anywhere;background:#dfeef2;padding:1px 4px;border-radius:4px}
+aside{padding:24px 0;border-top:1px solid #cedee4}
+table{font-size:16px;background:white;font-variant-numeric:tabular-nums}
+.scroll table{white-space:nowrap}
+footer{margin-top:38px}
+@media(max-width:550px){
+main{font-size:16px}
+article,section{margin-top:28px}
+.card,pre{padding:16px}
+small{font-size:11px;letter-spacing:1px}
+nav{gap:7px}
+}

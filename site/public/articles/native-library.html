@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://berneda.com/teebi-sql/articles/native-library.html">
+<title>What crosses the boundary of a Delphi SQL library? | TeeBI-SQL</title>
+<meta name="description" content="A C program wants to read a CSV and print a result. The query engine is written in Delphi. Here is everything the two sides have to agree on.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="articles.css">
+</head>
+<body>
+<header><nav><strong><i></i>TeeBI-SQL</strong><a href="./">Articles</a><a href="https://berneda.com/teebi-sql/">Playground ↗</a></nav></header>
+<main>
+<article>
+<small>03 &nbsp; / &nbsp; v0.2.0 PREVIEW</small>
+<h1>What crosses the boundary of a Delphi SQL library?</h1>
+<p class="lead">A C program wants to read a CSV and print a result. The query engine is written in Delphi. Here is everything the two sides have to agree on.</p>
+<p>Suppose you maintain a desktop application that already has an installer, a user interface and a way to display reports. You want to add one feature. Let the user open a sales file and see the total. Which pieces of the analytics engine need to become part of your application?</p>
+<p>With TeeBI-SQL, the application loads a native library for its platform. The Delphi compiler is needed to build that library. The application calling the prebuilt binary uses the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/teebi_sql.h">C header</a> and needs no Delphi IDE or TeeChart installation.</p>
+<h2>A complete session in C</h2>
+<p>Use the header and native library from the <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.2.0">v0.2.0 release</a> or repository. Match the library architecture to the calling process. Run the program beside <a href="../samples/sales.csv" download>sales.csv</a>.</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include "teebi_sql.h"
+
+int main(void) {
+    teebi_db *db = teebi_open();
+    if (!db) return 1;
+
+    char *result = NULL;
+    if (teebi_import(db, "Sales", "sales.csv") == 0)
+        result = teebi_query(db,
+            "SELECT SUM(Amount) AS Total FROM Sales");
+
+    int status = result ? 0 : 1;
+    if (result) {
+        puts(result);
+        teebi_free(result);
+    } else {
+        fprintf(stderr, "%s\n", teebi_error(db));
+    }
+    teebi_close(db);
+    return status;
+}</code></pre>
+<p>The eight sales add up to 760. The result preserves the column name separately from the rows.</p>
+<pre><code>[{"columns":["Total"],"rows":[[760]]}]</code></pre>
+<h2>Who owns the memory?</h2>
+<p>The session handle is opaque. Your application can pass it back to the library without knowing the layout of a Delphi object. The SQL and result strings use UTF-8. Release a successful result with <code>teebi_free</code> so the library that allocated it also frees it.</p>
+<p>The error message follows a different rule. It belongs to the session. Read or copy it before the next operation, and never free it yourself.</p>
+<h2>When to keep a session open</h2>
+<p>If a user changes a filter several times, import the file once and run the next queries against Sales before closing the session. The table is read-only and stays in memory. The Python convenience function opens a fresh session per call, so that particular reuse requires the native API.</p>
+<p>Serialize calls in this preview. Results are buffered, so ask for the summary you want to display. For a report you can also request formatted text with <code>teebi_query_format</code> or write a file with <code>teebi_export</code>. Those two operations complete the eight functions in the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/docs/api.md">public API</a>.</p>
+</article>
+<aside>Next article · <a href="join-performance.html">How one grouped join went from 481 ms to 25 ms</a></aside>
+<footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>
+</main>
+</body>
+</html>
