@@ -120,10 +120,10 @@ the published digest whenever the public key file changes.
 
 ## WinGet
 
-The manifest generator was checked against the three Microsoft 1.10.0 JSON
-schemas using a fixture. The [Windows CI run](https://github.com/davidberneda/TeeBI-SQL/actions/runs/53009021178)
-built and silently installed the real installer and tested its DLL. WinGet
-validation, upgrade and removal tests are separate steps before submission.
+The generator targets Microsoft manifest schema 1.28.0. Validate the final
+manifests with a recent WinGet client. The
+[Windows CI run](https://github.com/davidberneda/TeeBI-SQL/actions/runs/53023915949)
+built and silently installed the v0.3.0 installer and tested its DLL.
 
 Run `python publish/prepare.py windows` on Windows with Inno Setup 6.3+
 on PATH or in its default directory. The installer places the DLL, C header
@@ -139,7 +139,7 @@ After acceptance use `winget install --id Steema.TeeBI-SQL --exact`.
 ## Homebrew
 
 Run `python publish/prepare.py brew`. Review Formula/teebi-sql.rb and put
-it in the Formula directory of the proposed davidberneda/homebrew-teebi tap.
+it in the Formula directory of the [public tap](https://github.com/davidberneda/homebrew-teebi).
 Test with `brew tap davidberneda/teebi`, `brew install davidberneda/teebi/teebi-sql`
 and `brew test davidberneda/teebi/teebi-sql` on each supported system.
 The short name works after tapping if unambiguous. No homebrew-core

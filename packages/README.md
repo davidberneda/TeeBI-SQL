@@ -25,7 +25,7 @@ print(teebi.query(sql)[0]["rows"])  # [[31]]
 [npm](https://www.npmjs.com/package/teebi-sql) · The current version is a preview.
 
 ```sh
-npm install teebi-sql
+npm install teebi-sql@next
 ```
 
 ```js

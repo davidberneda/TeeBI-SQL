@@ -10,13 +10,15 @@ Query files with SQL inside your application. One shared library, no database se
 
 ## Install a preview
 
-Windows x64 and Linux x64. Each package includes the native engine.
+Python, Node.js and .NET packages include the native engine for Windows x64 and Linux x64.
 
-| Runtime | Install |
+| Platform or runtime | Install |
 | --- | --- |
 | [Python 3.9+](https://pypi.org/project/teebi-sql/) | `python -m pip install --pre teebi-sql` |
-| [Node.js 20+](https://www.npmjs.com/package/teebi-sql) | `npm install teebi-sql` |
+| [Node.js 20+](https://www.npmjs.com/package/teebi-sql) | `npm install teebi-sql@next` |
 | [.NET 8+](https://www.nuget.org/packages/TeeBI.Sql/) | `dotnet add package TeeBI.Sql --prerelease` |
+| [Homebrew](https://github.com/davidberneda/homebrew-teebi) · macOS or Linux x64 | `brew install davidberneda/teebi/teebi-sql` |
+| Windows x64 | [Download the installer](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.3.0/TeeBI-SQL-0.3.0-preview.1-setup.exe) |
 | Debian / Ubuntu amd64 | [Download the Linux .deb](https://berneda.com/teebi-sql/apt/teebi-sql_0.3.0~rc1-1_amd64.deb) · [Optional APT updates](https://berneda.com/teebi-sql/apt/#updates) |
 
 From the download directory, run `sudo apt install ./teebi-sql_0.3.0~rc1-1_amd64.deb`. No extra repository is needed.
