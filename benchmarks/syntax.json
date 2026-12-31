@@ -1,0 +1,275 @@
+{
+  "python": "3.14.7",
+  "system": "Windows-11-10.0.26300-SP0",
+  "sql": {
+    "count": "SELECT COUNT(*) FROM orders",
+    "sum": "SELECT SUM(amount) FROM orders",
+    "min_max": "SELECT MIN(amount), MAX(amount) FROM orders",
+    "filter": "SELECT SUM(amount) AS total FROM orders WHERE amount >= 950",
+    "between": "SELECT COUNT(*) FROM orders WHERE amount BETWEEN 300 AND 499",
+    "and": "SELECT SUM(amount) FROM orders WHERE region = 'R07' AND amount >= 500",
+    "like": "SELECT COUNT(*) FROM orders WHERE region LIKE 'R1%'",
+    "distinct": "SELECT DISTINCT region FROM orders ORDER BY region",
+    "top10": "SELECT amount FROM orders ORDER BY amount DESC LIMIT 10",
+    "group20": "SELECT region, SUM(amount) AS total FROM orders GROUP BY region ORDER BY region",
+    "group1000": "SELECT amount, COUNT(*) AS n FROM orders GROUP BY amount ORDER BY amount",
+    "having": "SELECT region, SUM(amount) AS total FROM orders GROUP BY region HAVING SUM(amount) > 25000000 ORDER BY region",
+    "join_count": "SELECT COUNT(*) FROM orders o JOIN zones d ON o.region = d.code",
+    "join_sum": "SELECT d.zone, SUM(o.amount) AS total FROM orders o JOIN zones d ON o.region = d.code GROUP BY d.zone ORDER BY d.zone",
+    "join_where": "SELECT d.zone, SUM(o.amount) AS total FROM orders o JOIN zones d ON o.region = d.code WHERE o.amount >= 950 GROUP BY d.zone ORDER BY d.zone"
+  },
+  "trials": [
+    {
+      "engine": "SQLite",
+      "version": "3.50.4",
+      "results": {
+        "count": 0.0898,
+        "sum": 41.39,
+        "min_max": 61.9754,
+        "filter": 41.1625,
+        "between": 37.4432,
+        "and": 49.8137,
+        "like": 48.6126,
+        "distinct": 340.3674,
+        "top10": 40.4264,
+        "group20": 342.3203,
+        "group1000": 304.132,
+        "having": 356.8978,
+        "join_count": 135.0876,
+        "join_sum": 455.751,
+        "join_where": 48.3024
+      }
+    },
+    {
+      "engine": "TeeBI-SQL",
+      "version": "d0b5bca06be8233962b5864a06c4fb780332778c265fb6ef07b2d04994d9096a",
+      "results": {
+        "count": 6.7421,
+        "sum": 11.4577,
+        "min_max": 21.1257,
+        "filter": 6.3255,
+        "between": 13.6827,
+        "and": 229.8246,
+        "like": 159.1344,
+        "distinct": 224.6774,
+        "top10": 337.3431,
+        "group20": 103.2243,
+        "group1000": 114.9885,
+        "having": 90.4204,
+        "join_count": 131.9802,
+        "join_sum": 25.0302,
+        "join_where": 515.7565
+      }
+    },
+    {
+      "engine": "DuckDB",
+      "version": "2.0.1",
+      "results": {
+        "count": 0.9874,
+        "sum": 3.0962,
+        "min_max": 2.0629,
+        "filter": 3.5642,
+        "between": 4.8151,
+        "and": 5.4287,
+        "like": 5.4354,
+        "distinct": 14.0672,
+        "top10": 3.7967,
+        "group20": 20.2223,
+        "group1000": 7.0004,
+        "having": 21.612,
+        "join_count": 17.5674,
+        "join_sum": 26.9051,
+        "join_where": 22.0936
+      }
+    },
+    {
+      "engine": "Polars",
+      "version": "2.2.0",
+      "results": {
+        "count": 0.426,
+        "sum": 1.6865,
+        "min_max": 0.7827,
+        "filter": 1.0104,
+        "between": 2.1242,
+        "and": 1.4247,
+        "like": 3.8212,
+        "distinct": 55.7662,
+        "top10": 4.2225,
+        "group20": 4.8911,
+        "group1000": 5.2124,
+        "having": 5.5623,
+        "join_count": 6.3432,
+        "join_sum": 13.7789,
+        "join_where": 5.4391
+      }
+    },
+    {
+      "engine": "TeeBI-SQL",
+      "version": "d0b5bca06be8233962b5864a06c4fb780332778c265fb6ef07b2d04994d9096a",
+      "results": {
+        "count": 13.4028,
+        "sum": 23.5807,
+        "min_max": 42.7792,
+        "filter": 14.6986,
+        "between": 30.2043,
+        "and": 229.6611,
+        "like": 155.6511,
+        "distinct": 263.8817,
+        "top10": 378.3218,
+        "group20": 111.7774,
+        "group1000": 101.5146,
+        "having": 109.695,
+        "join_count": 133.5007,
+        "join_sum": 36.5848,
+        "join_where": 544.0509
+      }
+    },
+    {
+      "engine": "DuckDB",
+      "version": "2.0.1",
+      "results": {
+        "count": 1.6453,
+        "sum": 1.5944,
+        "min_max": 4.0799,
+        "filter": 2.2332,
+        "between": 5.0387,
+        "and": 8.1936,
+        "like": 6.4935,
+        "distinct": 14.8111,
+        "top10": 5.7966,
+        "group20": 17.5391,
+        "group1000": 5.4854,
+        "having": 14.0118,
+        "join_count": 14.6954,
+        "join_sum": 21.6314,
+        "join_where": 15.278
+      }
+    },
+    {
+      "engine": "Polars",
+      "version": "2.2.0",
+      "results": {
+        "count": 1.3557,
+        "sum": 1.1874,
+        "min_max": 0.762,
+        "filter": 1.2641,
+        "between": 2.4482,
+        "and": 1.8416,
+        "like": 4.0409,
+        "distinct": 54.8093,
+        "top10": 3.0741,
+        "group20": 7.6826,
+        "group1000": 6.5533,
+        "having": 5.4777,
+        "join_count": 10.4475,
+        "join_sum": 20.5782,
+        "join_where": 7.6973
+      }
+    },
+    {
+      "engine": "SQLite",
+      "version": "3.50.4",
+      "results": {
+        "count": 0.1376,
+        "sum": 61.7764,
+        "min_max": 92.2106,
+        "filter": 59.7405,
+        "between": 71.0437,
+        "and": 79.7919,
+        "like": 84.1537,
+        "distinct": 548.8096,
+        "top10": 96.3467,
+        "group20": 656.7951,
+        "group1000": 508.6329,
+        "having": 714.4389,
+        "join_count": 308.8071,
+        "join_sum": 694.6437,
+        "join_where": 59.6746
+      }
+    },
+    {
+      "engine": "DuckDB",
+      "version": "2.0.1",
+      "results": {
+        "count": 0.8307,
+        "sum": 2.2853,
+        "min_max": 2.1596,
+        "filter": 4.1673,
+        "between": 5.0595,
+        "and": 7.5078,
+        "like": 6.6857,
+        "distinct": 15.2398,
+        "top10": 5.277,
+        "group20": 16.9149,
+        "group1000": 5.4925,
+        "having": 16.2961,
+        "join_count": 15.1884,
+        "join_sum": 21.8585,
+        "join_where": 14.8188
+      }
+    },
+    {
+      "engine": "Polars",
+      "version": "2.2.0",
+      "results": {
+        "count": 1.0245,
+        "sum": 1.1963,
+        "min_max": 1.3795,
+        "filter": 2.1984,
+        "between": 1.4581,
+        "and": 2.9476,
+        "like": 3.1774,
+        "distinct": 61.5233,
+        "top10": 3.7304,
+        "group20": 7.8362,
+        "group1000": 8.1141,
+        "having": 6.2389,
+        "join_count": 10.2738,
+        "join_sum": 19.6946,
+        "join_where": 6.8852
+      }
+    },
+    {
+      "engine": "SQLite",
+      "version": "3.50.4",
+      "results": {
+        "count": 0.162,
+        "sum": 32.5052,
+        "min_max": 74.4636,
+        "filter": 55.9064,
+        "between": 76.3412,
+        "and": 69.651,
+        "like": 73.4041,
+        "distinct": 541.697,
+        "top10": 81.0369,
+        "group20": 643.5608,
+        "group1000": 684.0342,
+        "having": 612.1391,
+        "join_count": 243.3139,
+        "join_sum": 783.3952,
+        "join_where": 63.0411
+      }
+    },
+    {
+      "engine": "TeeBI-SQL",
+      "version": "d0b5bca06be8233962b5864a06c4fb780332778c265fb6ef07b2d04994d9096a",
+      "results": {
+        "count": 11.3776,
+        "sum": 21.9559,
+        "min_max": 37.9508,
+        "filter": 14.1169,
+        "between": 21.1641,
+        "and": 191.1825,
+        "like": 165.6498,
+        "distinct": 310.6775,
+        "top10": 436.2717,
+        "group20": 91.1326,
+        "group1000": 95.1486,
+        "having": 88.2459,
+        "join_count": 140.1016,
+        "join_sum": 28.0257,
+        "join_where": 505.4923
+      }
+    }
+  ]
+}

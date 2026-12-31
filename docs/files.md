@@ -91,3 +91,27 @@ the joined rows in memory before applying filters and aggregations.
 Query a single table with SELECT * FROM 'Animals.bi' or import it by name.
 Keep Animals.databi alongside the schema. A .bidata file holds both in one file.
 Multi-table containers are not supported.
+
+## Join XML with a Markdown table
+
+A service sends orders in XML. A team maintains a small lookup table in a
+Markdown document. Run [regions.sql](../examples/regions.sql) in the examples
+directory with [orders.xml](../examples/orders.xml) and [regions.md](../examples/regions.md).
+
+```sql
+SELECT r.Region, SUM(o.Amount) AS Total
+FROM 'orders.xml' o
+JOIN 'regions.md' r ON o.id = r.ID
+GROUP BY r.Region
+ORDER BY r.Region;
+```
+
+The XML order ID comes from an attribute. The amount comes from a child
+element. Both join keys are integers. Pass the query to `teebi_query_format`
+with `md` to embed the result in a report, or to `teebi_export` with a
+`.xlsx` path to create a workbook.
+
+| Region | Total |
+| --- | ---: |
+| North | 11 |
+| South | 20 |

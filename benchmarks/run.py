@@ -122,7 +122,7 @@ def measure(name):
     return result
 
 
-def main():
+def generate():
     DATA.parent.mkdir(exist_ok=True)
     rng = random.Random(130)
     totals = {f"R{i:02}": 0 for i in range(20)}
@@ -138,6 +138,11 @@ def main():
             stream.write(f"{region},{amount}\n")
     ZONES.write_text("code,zone\n" + "".join(f"R{i:02},Z{i%4}\n" for i in range(20)))
     joined = {f"Z{i}": sum(list(totals.values())[i::4]) for i in range(4)}
+    return totals, filtered, joined
+
+
+def main():
+    totals, filtered, joined = generate()
     records = []
     for trial in range(3):
         for name in ENGINES[trial:] + ENGINES[:trial]:

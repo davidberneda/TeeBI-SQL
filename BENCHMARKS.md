@@ -66,3 +66,36 @@ labels, including Missing. Nested fields were not compared.
 |---|---|
 | JSON | 703.18, 721.67, 601.18, 720.78, 679.90, 645.06, 595.15 |
 | Native pair | 37.93, 34.89, 30.28, 37.56, 40.69, 39.57, 27.40 |
+
+## SQL syntax comparison on the development build
+
+Win64 with [TeeBI 46fbe80](https://github.com/Steema/TeeBI/commit/46fbe80), before further GROUP BY work. The v0.2.0 release uses the earlier join implementation.
+All four engines executed the [same 15 SQL statements](benchmarks/syntax.py) over the million rows described above. Polars uses SQLContext here. pandas has no equivalent built-in SQL execution API, so the earlier dataframe comparison remains separate.
+
+Elapsed milliseconds including SQL execution and result conversion to Python. Each cell is the median of three fresh process medians, with one warm-up and five timed calls per query. Data loading is excluded. All ordered result rows matched SQLite in every trial. The input has no nulls and only 20 distinct region labels.
+
+| Query | TeeBI-SQL | DuckDB | Polars SQL | SQLite |
+|---|---:|---:|---:|---:|
+| count | 11.378 | 0.987 | 1.024 | 0.138 |
+| sum | 21.956 | 2.285 | 1.196 | 41.390 |
+| min_max | 37.951 | 2.160 | 0.783 | 74.464 |
+| filter | 14.117 | 3.564 | 1.264 | 55.906 |
+| between | 21.164 | 5.039 | 2.124 | 71.044 |
+| and | 229.661 | 7.508 | 1.842 | 69.651 |
+| like | 159.134 | 6.494 | 3.821 | 73.404 |
+| distinct | 263.882 | 14.811 | 55.766 | 541.697 |
+| top10 | 378.322 | 5.277 | 3.730 | 81.037 |
+| group20 | 103.224 | 17.539 | 7.683 | 643.561 |
+| group1000 | 101.515 | 5.492 | 6.553 | 508.633 |
+| having | 90.420 | 16.296 | 5.562 | 612.139 |
+| join_count | 133.501 | 15.188 | 10.274 | 243.314 |
+| join_sum | 28.026 | 21.858 | 19.695 | 694.644 |
+| join_where | 515.756 | 15.278 | 6.885 | 59.675 |
+
+The grouped join benefits from partial aggregation. Adding WHERE uses the general join path and costs substantially more. ORDER BY with LIMIT and combined predicates also merit investigation. These results apply to this distribution and machine.
+
+Use the Python environment above and a Win64 DLL built from the indicated TeeBI revision. The script regenerates build/orders.csv and build/zones.csv and replaces [syntax.json](benchmarks/syntax.json), which records SQL, engine versions, DLL digest and individual trial medians.
+
+~~~powershell
+build/bench-env/Scripts/python.exe -B benchmarks/syntax.py build/Win64/TeeBISQL.dll
+~~~
