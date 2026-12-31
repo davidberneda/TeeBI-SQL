@@ -31,9 +31,8 @@ language bindings. They do not provide a command-line SQL shell.
 
 ## Manual GitHub Actions workflow
 
-[distribution.yml](distribution.yml) is an inactive template. To enable it,
-copy it to .github/workflows/distribution.yml on main with workflow write
-permission. Configure a protected environment named registries with a
+[distribution.yml](../.github/workflows/distribution.yml) runs only on manual dispatch.
+Configure a protected environment named registries with a
 reviewer and main-only deployments before allowing uploads.
 
 Run TeeBI-SQL distribution with **prepare** first. Linux builds the bindings,
