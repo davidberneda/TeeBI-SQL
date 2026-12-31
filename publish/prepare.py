@@ -170,8 +170,10 @@ Installers:
   InstallerUrl: {url}/{exe.name}
   InstallerSha256: {digest(exe).upper()}
 """)]:
+        schema = f"https://aka.ms/winget-manifest.{kind}.1.10.0.schema.json"
         (manifest / f"Steema.TeeBI-SQL{suffix}.yaml").write_text(
-            common + body + f"ManifestType: {kind}\nManifestVersion: 1.10.0\n")
+            f"# yaml-language-server: $schema={schema}\n\n"
+            + common + body + f"ManifestType: {kind}\nManifestVersion: 1.10.0\n")
 
 
 def local():
