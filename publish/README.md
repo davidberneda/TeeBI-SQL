@@ -112,7 +112,9 @@ repository from the official Debian and Ubuntu archives.
 ## WinGet
 
 The manifest generator was checked against the three Microsoft 1.10.0 JSON
-schemas using a fixture. A real installer still requires end-to-end testing.
+schemas using a fixture. The [Windows CI run](https://github.com/davidberneda/TeeBI-SQL/actions/runs/53009021178)
+built and silently installed the real installer and tested its DLL. WinGet
+validation, upgrade and removal tests are separate steps before submission.
 
 Run `python publish/prepare.py windows` on Windows with Inno Setup 6.3+
 on PATH or in its default directory. The installer places the DLL, C header
