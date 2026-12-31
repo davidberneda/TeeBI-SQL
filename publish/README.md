@@ -53,9 +53,11 @@ reuse of a version. Verify installation from a clean environment afterwards.
 - [npm](https://docs.npmjs.com/trusted-publishers/): provision an authorized
   publishing token in NPM_TOKEN for the initial upload, or configure trusted
   publishing for an existing package. Preview builds use the next tag.
-- [NuGet](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-push):
-  set NUGET_API_KEY scoped to TeeBI.Sql. The builder uses dotnet pack and the
-  upload job uses dotnet nuget push.
+- [NuGet](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing):
+  trust davidberneda/TeeBI-SQL, distribution.yml and the registries environment
+  for TeeBI.Sql. Set the environment secret NUGET_USER to the NuGet profile
+  name. The builder uses dotnet pack. NuGet/login exchanges the GitHub identity
+  for a temporary key immediately before dotnet nuget push.
 
 ## Local build and verification
 

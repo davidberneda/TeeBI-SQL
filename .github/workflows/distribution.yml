@@ -132,8 +132,14 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish dist/*/bindings/*.tgz --ignore-scripts --access public --tag "${{ needs.prepare.outputs.channel }}"
+      - name: NuGet trusted publishing login
+        if: inputs.target == 'nuget' || inputs.target == 'bindings'
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
       - name: NuGet
         if: inputs.target == 'nuget' || inputs.target == 'bindings'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push dist/*/bindings/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
