@@ -15,12 +15,12 @@
 <h1>Install TeeBI-SQL on Linux</h1>
 <p class="lead">Use the native SQL engine in a C or C++ application on Debian or Ubuntu. The package includes <code>libTeeBISQL.so</code> and <code>teebi_sql.h</code>.</p>
 <p>For Debian and Ubuntu on amd64 with glibc 2.34 or later. This preview installs a library and header for your application.</p>
-<a class="cta" href="teebi-sql_0.2.0~rc1-1_amd64.deb" download>Download .deb ↓</a>
+<a class="cta" href="teebi-sql_0.3.0~rc1-1_amd64.deb" download>Download .deb ↓</a>
 <p>Open a terminal in the download directory and run</p>
-<pre><code>sudo apt install ./teebi-sql_0.2.0~rc1-1_amd64.deb</code></pre>
+<pre><code>sudo apt install ./teebi-sql_0.3.0~rc1-1_amd64.deb</code></pre>
 <p>The <code>./</code> tells APT to use the local file. No additional repository is needed.</p>
 <details><summary>Verify the download (SHA-256)</summary>
-<pre><code>echo "2bac898556d9ce80ad940c7f24e3729f1329d259a26734380fcbc131e6624141  teebi-sql_0.2.0~rc1-1_amd64.deb" | sha256sum -c -</code></pre></details>
+<pre><code>echo "a4c071c1c14d4d8b076f440765fcfb989ff9747d0fb166de64872aaae48e1f2a  teebi-sql_0.3.0~rc1-1_amd64.deb" | sha256sum -c -</code></pre></details>
 <h2>Test a query</h2>
 <p>Download <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/sales.c">sales.c</a> and <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/sales.csv">sales.csv</a> from GitHub. From their directory run the following commands with a C compiler installed.</p>
 <pre><code>cc sales.c -lTeeBISQL -o sales

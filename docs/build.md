@@ -44,8 +44,10 @@ Windows x64 and both Linux x64 builds passed check.py. Use linux-x64 for
 Delphi or linux-x64-fpc for Free Pascal. Android ARM64 ran on Android 17.
 Call teebi_android_init before teebi_open as shown in the [FireMonkey demo](../examples/FireMonkey/).
 The Android library needs a Java VM and application context. A standalone
-shell executable lacks these. Windows x86, Android ARMv7 and unsigned macOS
-builds have no runtime testing for this release. No iOS binary is included.
+shell executable lacks these. Win32 passed a C# CSV smoke test.
+[Homebrew installation and runtime tests](https://github.com/davidberneda/TeeBI-SQL/actions/runs/53024305046)
+passed on both macOS architectures and Linux x64. macOS builds are unsigned.
+Android ARMv7 was cross-compiled only. No iOS binary is included.
 
 ## v0.2.0 binary preview
 
