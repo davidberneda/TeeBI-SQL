@@ -85,31 +85,36 @@ Use the unversioned commands for stable releases.
 
 ## Signed APT repository
 
-On Debian or Ubuntu with dpkg-dev, gzip, gpg and gpgv, run the following
-with a dedicated release signing key available in the local GPG keyring.
-Check the control file maintainer address before production distribution.
+[Install on Debian or Ubuntu](https://berneda.com/teebi-sql/apt/). The signing key
+fingerprint is `836439503ADB68FBF980F30CCC704A5E72FECAC7` (expires 2029-12-30).
+The SHA-256 of [teebi-sql.gpg](https://berneda.com/teebi-sql/apt/teebi-sql.gpg)
+is `85939c3dc28b5a54e2490d9be8316c00bf128d2530bc3ac7b3c428b2839e9347`.
+
+Build on Debian or Ubuntu with dpkg-dev and gzip. Include earlier debs in the
+staging directory before indexing if keeping past versions.
 
 ```sh
 python3 publish/prepare.py deb
 repo=build/publish/0.2.0-preview.1/apt
 dpkg-deb --info "$repo"/*.deb
-bash publish/sign-apt.sh "$repo" "$APT_KEY_FINGERPRINT"
+bash publish/index-apt.sh "$repo"
 ```
 
-To retain old versions, copy the earlier debs into the staging directory
-before signing. Deploy the complete signed directory atomically at the
-proposed https://berneda.com/teebi-sql/apt/ path. Publish the public key
-fingerprint independently. Keep the secret key off the web server.
-After deployment, download teebi-sql.gpg from that directory, verify its
-fingerprint and install it as /etc/apt/keyrings/teebi-sql.gpg readable by APT.
-Add this line to /etc/apt/sources.list.d/teebi-sql.list:
+Transfer the staging directory to the Windows signing account. Verify the
+payload against the approved native release and the checksums in Packages
+and Release. In PowerShell 7 run `./publish/Sign-Apt.ps1 -Repository <directory>`.
+The private key and DPAPI-protected passphrase stay under
+`%LOCALAPPDATA%/TeeBI-SQL/apt-signer`. Keep a secure offline backup with
+a recovery method independent of the original Windows profile. The Initialize
+switch is only for first setup. Do not generate a replacement on a new host.
+For an independent Linux signing setup, sign-apt.sh combines indexing and signing.
 
-```text
-deb [arch=amd64 signed-by=/etc/apt/keyrings/teebi-sql.gpg] https://berneda.com/teebi-sql/apt/ ./
-```
-
-Run `sudo apt update` and `sudo apt install teebi-sql`. This is a separate
-repository from the official Debian and Ubuntu archives.
+Verify InRelease and Release.gpg with gpgv against the pinned key. Publish
+only the debs, Packages, Packages.gz, Release, Release.gpg, InRelease and
+teebi-sql.gpg at /teebi-sql/apt/. Keep the HTML guide in place and preserve
+the live APT files when deploying site/public. Test apt update and apt
+install in an isolated client. Plan key renewal before expiry and update
+the published digest whenever the public key file changes.
 
 ## WinGet
 

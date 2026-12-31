@@ -13,6 +13,7 @@ Windows x64 and Linux x64. Each package includes the native engine.
 | [Python 3.9+](https://pypi.org/project/teebi-sql/) | `python -m pip install --pre teebi-sql` |
 | [Node.js 20+](https://www.npmjs.com/package/teebi-sql) | `npm install teebi-sql` |
 | [.NET 8+](https://www.nuget.org/packages/TeeBI.Sql/) | `dotnet add package TeeBI.Sql --prerelease` |
+| [Debian / Ubuntu amd64](https://berneda.com/teebi-sql/apt/) | [Add the APT repository](https://berneda.com/teebi-sql/apt/), then `sudo apt install teebi-sql` |
 
 ## Join CSV and JSON
 
