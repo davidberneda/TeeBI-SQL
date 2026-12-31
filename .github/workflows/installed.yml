@@ -1,0 +1,49 @@
+name: Test published installation channels
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  tap:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@7cd5f286fe2cc98357930c0e4d294b1e0239d472
+      - run: |
+          brew tap davidberneda/teebi
+          brew install davidberneda/teebi/teebi-sql
+          brew test davidberneda/teebi/teebi-sql
+  winget:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the released installer and generate manifests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v' + (Get-Content publish/release.json -Raw | ConvertFrom-Json).version
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag"
+          Invoke-WebRequest "$base/INSTALLER-SHA256SUMS.txt" -OutFile sums.txt
+          $line = ((Get-Content sums.txt -Raw) -split "`n" | Where-Object { $_ -match 'setup.exe' }).Trim()
+          $hash, $file = $line -split '\s+'
+          if ($file -notmatch '^TeeBI-SQL-[\w.-]+-setup\.exe$') { throw 'Unexpected installer name' }
+          Invoke-WebRequest "$base/$file" -OutFile $file
+          if ((Get-FileHash $file).Hash -ne $hash) { throw 'Checksum mismatch' }
+          python -c "import sys; sys.path.insert(0,'publish'); import prepare as p; p.write_manifests(p.Path('$file'),p.Path('test'))"
+      - name: Test local manifests on the disposable runner
+        run: |
+          $manifest = (Get-ChildItem test -Recurse -Filter *.installer.yaml).DirectoryName
+          winget validate --manifest $manifest
+          if ($LASTEXITCODE) { throw 'Validation failed' }
+          winget settings --enable LocalManifestFiles
+          if ($LASTEXITCODE) { throw 'Cannot test a local manifest' }
+          winget install --manifest $manifest --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE) { throw 'Install failed' }
+          python check.py "$env:LOCALAPPDATA\Programs\TeeBI-SQL\TeeBISQL.dll"
+          if ($LASTEXITCODE) { throw 'Query failed' }
+          winget uninstall --manifest $manifest --silent --disable-interactivity
