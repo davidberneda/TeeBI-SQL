@@ -85,6 +85,8 @@ Use the unversioned commands for stable releases.
 
 ## Signed APT repository
 
+See the [Debian and Ubuntu archive assessment](debian-ubuntu.md) for official inclusion.
+
 [Install on Debian or Ubuntu](https://berneda.com/teebi-sql/apt/). The signing key
 fingerprint is `836439503ADB68FBF980F30CCC704A5E72FECAC7` (expires 2029-12-30).
 The SHA-256 of [teebi-sql.gpg](https://berneda.com/teebi-sql/apt/teebi-sql.gpg)

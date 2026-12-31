@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install TeeBI-SQL on Debian and Ubuntu</title>
-<meta name="description" content="Install the TeeBI-SQL shared library and C header from the signed amd64 APT repository.">
+<meta name="description" content="Install the TeeBI-SQL shared library and C header from a direct .deb download or a signed APT repository.">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../articles/articles.css">
 </head>
@@ -12,11 +12,24 @@
 <header><nav><strong><i></i>TeeBI-SQL</strong><a href="../">Playground</a><a href="../articles/">Articles</a></nav></header>
 <main><article>
 <small>LINUX AMD64 &nbsp; / &nbsp; PREVIEW</small>
-<h1>Install TeeBI-SQL with APT</h1>
+<h1>Install TeeBI-SQL on Linux</h1>
 <p class="lead">Use the native SQL engine in a C or C++ application on Debian or Ubuntu. The package includes <code>libTeeBISQL.so</code> and <code>teebi_sql.h</code>.</p>
-<p>This third-party repository serves amd64 systems with glibc 2.34 or later.
-The current package is <code>0.2.0~rc1-1</code>. It does not install a shell command.</p>
-<h2>1. Add the repository once</h2>
+<p>For Debian and Ubuntu on amd64 with glibc 2.34 or later. This preview installs a library and header for your application.</p>
+<a class="cta" href="teebi-sql_0.2.0~rc1-1_amd64.deb" download>Download .deb ↓</a>
+<p>Open a terminal in the download directory and run</p>
+<pre><code>sudo apt install ./teebi-sql_0.2.0~rc1-1_amd64.deb</code></pre>
+<p>The <code>./</code> tells APT to use the local file. No additional repository is needed.</p>
+<details><summary>Verify the download (SHA-256)</summary>
+<pre><code>echo "2bac898556d9ce80ad940c7f24e3729f1329d259a26734380fcbc131e6624141  teebi-sql_0.2.0~rc1-1_amd64.deb" | sha256sum -c -</code></pre></details>
+<h2>Test a query</h2>
+<p>Download <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/sales.c">sales.c</a> and <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/sales.csv">sales.csv</a> from GitHub. From their directory run the following commands with a C compiler installed.</p>
+<pre><code>cc sales.c -lTeeBISQL -o sales
+./sales</code></pre>
+<p>The three amounts add up to 31.</p>
+<pre><code>[{"columns":["total"],"rows":[[31]]}]</code></pre>
+<p>Applications should only execute trusted SQL. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/docs/api.md">C API guide</a> for session and memory management.</p>
+<h2 id="updates">Optional updates through APT</h2>
+<p>To receive future versions through your normal package updates, add the third-party repository hosted on berneda.com. Skip this step if you prefer to download each version yourself.</p>
 <p>Run the following block with curl and sudo available. It downloads the <a href="teebi-sql.gpg">public key</a>, verifies its SHA-256 digest and restricts trust to this repository. Compare the digest with the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/publish/README.md#signed-apt-repository">copy on GitHub</a> before running it.</p>
 <pre><code>(
   set -eu
@@ -30,14 +43,7 @@ The current package is <code>0.2.0~rc1-1</code>. It does not install a shell com
     sudo tee /etc/apt/sources.list.d/teebi-sql.list
   sudo apt update
 )</code></pre>
-<h2>2. Install the library</h2>
+<p>Once configured, install or upgrade the package by name.</p>
 <pre><code>sudo apt install teebi-sql</code></pre>
-<h2>3. Test a query</h2>
-<p>Download <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/sales.c">sales.c</a> and <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/sales.csv">sales.csv</a> from GitHub. From their directory run the following commands with a C compiler installed.</p>
-<pre><code>cc sales.c -lTeeBISQL -o sales
-./sales</code></pre>
-<p>The three amounts add up to 31.</p>
-<pre><code>[{"columns":["total"],"rows":[[31]]}]</code></pre>
-<p>Applications should only execute trusted SQL. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/docs/api.md">C API guide</a> for session and memory management.</p>
 </article><footer>TeeBI-SQL · Steema Software</footer></main>
 </body></html>
