@@ -1,0 +1,10 @@
+<orders>
+  <order id="1"><Country>Spain</Country><Amount>120</Amount></order>
+  <order id="2"><Country>Italy</Country><Amount>75</Amount></order>
+  <order id="3"><Country>France</Country><Amount>80</Amount></order>
+  <order id="4"><Country>Spain</Country><Amount>45</Amount></order>
+  <order id="5"><Country>Italy</Country><Amount>160</Amount></order>
+  <order id="6"><Country>France</Country><Amount>95</Amount></order>
+  <order id="7"><Country>Portugal</Country><Amount>55</Amount></order>
+  <order id="8"><Country>Portugal</Country><Amount>130</Amount></order>
+</orders>

@@ -1,0 +1,15 @@
+# Hosting the playground
+
+Deploy only public/ to the PHP document root under teebi-sql/. Keep a private
+copy of site/ including public/samples, check.py and build/linux64/libTeeBISQL.so
+under the directory configured by $root in query.php. Copy Restaurants.bi
+and Restaurants.databi from the [sample collection](https://github.com/Steema/TeeBI/tree/master/sampledata)
+into sampledata/ under that private directory. The web service needs read
+access only. Use PHP 8, Python 3 and GNU timeout on Linux x64.
+
+The browser sends a preset and an integer. The worker reconstructs SQL using
+fixed paths and a bounded number. Never forward client SQL to the library.
+Run the worker with a low-privilege account. Limit request rates and concurrent
+processes at the host for public traffic. CPU, address space and wall time
+limits apply per invocation. Test with python3 -I -B site/worker.py restaurants 999
+from the private directory. Expect four boroughs.

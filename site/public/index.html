@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeeBI-SQL | Query CSV, JSON, Excel and XML with SQL</title>
+<meta name="description" content="Try the embedded TeeBI-SQL engine in your browser. Join CSV and JSON files, explore sample queries and compare results on one million rows.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<header><nav><strong><i></i>TeeBI-SQL</strong><a href="#speed">Benchmarks</a><a href="https://github.com/davidberneda/TeeBI-SQL">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<small>EMBEDDED SQL &nbsp; / &nbsp; v0.2.0 PREVIEW</small>
+<h1>Query files with SQL.</h1>
+<p>Join a CSV with JSON or total an Excel sheet. Embed one native library in your application and run queries without a database server.</p>
+<a class="cta" href="https://github.com/davidberneda/TeeBI-SQL/releases">Download ↓</a>
+<a href="#code">See code examples</a>
+</section>
+<section class="card">
+<div class="bar"><strong>SQL playground</strong><span>● &nbsp; Linux x64</span></div>
+<div id="tabs"></div>
+<div class="grid"><div class="editor">
+<textarea id="sql" spellcheck="false" aria-label="SQL sample"></textarea>
+<div class="actions"><button id="run">▶ &nbsp; Run query</button><span>Ctrl + Enter</span></div>
+</div><div class="result"><strong id="status" role="status">Results</strong><table id="output"></table></div></div>
+<div class="hint">Edit the number after >= (0–999). The server runs only these templates.<div id="files"></div></div>
+</section>
+<section id="code"><small>DEVELOPER QUICKSTART</small><h2>Run it in your app</h2>
+<p><a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Install the package</a> and save the sample files in your working directory.</p>
+<select aria-label="Programming language" id="lang"><option>Python</option><option>Node.js</option><option>C#</option></select>
+<pre id="snippet"></pre>
+<a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples">More languages and examples ↗</a></section>
+<section id="speed"><small>BENCHMARKS</small><h2>One million rows</h2>
+<p>Median times in milliseconds on Windows x64. Queries run in memory after loading the CSV. Lower is faster.</p>
+<div class="scroll"><table>
+<thead><tr><th>Engine<th>CSV load<th>Group<th>Filter<th>Join</thead>
+<tbody>
+<tr class="tee"><td>TeeBI-SQL<td>259.00<td>100.54<td>14.09<td>549.71
+<tr><td>DuckDB<td>234.83<td>15.37<td>2.84<td>17.83
+<tr><td>SQLite<td>1470.52<td>546.81<td>42.66<td>670.63
+<tr><td>Polars<td>31.86<td>5.07<td>1.26<td>14.13
+<tr><td>pandas<td>85.33<td>84.51<td>4.08<td>219.46
+</tbody></table></div><p>On a separate <a href="https://github.com/Steema/TeeBI/tree/master/sampledata">TeeBI sample</a> of 25,359 NYC restaurants, the native .bi + .databi files loaded in 37.56 ms versus 679.90 ms for JSON. Both produced the same counts by borough.</p>
+<a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/BENCHMARKS.md">Method, memory use and raw results ↗</a></section>
+<footer>TeeBI-SQL &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; © 2026 Steema Software</footer>
+</main></html>
