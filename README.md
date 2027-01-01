@@ -65,3 +65,23 @@ ORDER BY c.Name;
 [Java](examples/Sales.java) · [Kotlin](examples/Sales.kt) · [Swift](examples/sales.swift) · [Dart / Flutter](examples/sales.dart) · [Node.js](examples/sales.cjs) · [PHP](examples/sales.php)
 
 [Run the examples](examples/README.md) · [Query files](docs/files.md) · [API reference](docs/api.md) · [Build and platforms](docs/build.md)
+
+## Roadmap
+
+Phase 2 will explore more data sources for `FROM`, reusing TeeBI's existing
+importers wherever possible. The examples below show proposed syntax in
+priority order. See [supported file sources](docs/files.md) for what works today.
+
+| Priority | Goal | Proposed example |
+| --- | --- | --- |
+| 1 | Read GZ files and search TAR and TAR.GZ archives | `FROM 'sales.csv.gz'` or `FROM 'history.tar.gz/**/*.csv'` |
+| 2 | Select a worksheet in Excel or a table in HTML | `FROM 'report.xlsx/January'` or `FROM 'report.html/Table2'` |
+| 3 | Query individual tables in a SQLite database | `FROM 'northwind.db/Customers'` |
+| 4 | Extract tables from PDFs and database dumps | `FROM 'report.pdf/Table1'` or `FROM 'backup.dump/Orders'` |
+| 5 | Query tables inside nested containers | `FROM 'backup.zip/northwind.db/Customers'` |
+
+### Performance
+
+- Cache data across repeated queries and invalidate it when the source changes.
+- Read only matching ZIP entries to avoid extracting the entire archive.
+- Apply filters on metadata such as `_filename` before importing files, so queries can skip irrelevant data.
