@@ -4,7 +4,13 @@ Query files with SQL inside your application. One shared library, no database se
 
 [Live demo](https://berneda.com/teebi-sql/) · [Benchmarks](BENCHMARKS.md) · [Package examples](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
 
-## New in [v0.4.0 preview](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.4.0)
+## New in [v0.5.0 preview](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.5.0)
+
+Pivot by year with `GROUP BY Month, Year COLUMNS`. Read [PDF tables](docs/files.md#query-a-pdf),
+select Excel worksheets and HTML tables, and query GZIP, TAR and TAR.GZ files.
+See the [examples](examples/README.md) for supported builds and limits.
+
+### File queries
 
 Query a folder, a file pattern, a ZIP member or an HTTP(S) download.
 Use the [two-file demo](examples/sources.sql) in the examples directory.
@@ -23,11 +29,11 @@ SQL with trusted inputs. The public playground accepts fixed samples only.
 
 ## Native downloads
 
-[Linux x64 · Delphi](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.4.0/TeeBI-SQL-0.4.0-linux-x64.zip) · [Linux x64 · Free Pascal](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.4.0/TeeBI-SQL-0.4.0-linux-x64-fpc.zip) · [Android FireMonkey example](examples/FireMonkey/) · [Compiler benchmarks](benchmarks/compilers.md)
+[Linux x64 · Delphi](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.5.0/TeeBI-SQL-0.5.0-linux-x64.zip) · [Linux x64 · Free Pascal](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.5.0/TeeBI-SQL-0.5.0-linux-x64-fpc.zip) · [Android FireMonkey example](examples/FireMonkey/) · [Compiler benchmarks](benchmarks/compilers.md)
 
 ## Install a preview
 
-Use the release downloads for v0.4.0. Package registries and APT may still serve earlier builds.
+The release downloads include the native libraries, examples and API documentation.
 
 Python, Node.js and .NET packages include the native engine for Windows x64 and Linux x64.
 
@@ -37,10 +43,10 @@ Python, Node.js and .NET packages include the native engine for Windows x64 and 
 | [Node.js 20+](https://www.npmjs.com/package/teebi-sql) | `npm install teebi-sql@next` |
 | [.NET 8+](https://www.nuget.org/packages/TeeBI.Sql/) | `dotnet add package TeeBI.Sql --prerelease` |
 | [Homebrew](https://github.com/davidberneda/homebrew-teebi) · macOS or Linux x64 | `brew install davidberneda/teebi/teebi-sql` |
-| Windows x64 | [Download the native ZIP](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.4.0/TeeBI-SQL-0.4.0-windows-x64.zip) |
-| Debian / Ubuntu amd64 | [Download the Linux .deb](https://berneda.com/teebi-sql/apt/teebi-sql_0.4.0~rc1-1_amd64.deb) · [Optional APT updates](https://berneda.com/teebi-sql/apt/#updates) |
+| Windows x64 | [Download the native ZIP](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.5.0/TeeBI-SQL-0.5.0-windows-x64.zip) |
+| Debian / Ubuntu amd64 | [Download the Linux .deb](https://berneda.com/teebi-sql/apt/teebi-sql_0.5.0~rc1-1_amd64.deb) · [Optional APT updates](https://berneda.com/teebi-sql/apt/#updates) |
 
-From the download directory, run `sudo apt install ./teebi-sql_0.4.0~rc1-1_amd64.deb`. No extra repository is needed.
+From the download directory, run `sudo apt install ./teebi-sql_0.5.0~rc1-1_amd64.deb`. No extra repository is needed.
 
 Read [INI, YAML and TOML files](docs/files.md#query-configuration-files) directly with `FROM` or `teebi_import`.
 
@@ -58,7 +64,7 @@ ORDER BY c.Name;
 
 ## Examples by language
 
-[Delphi / Free Pascal demo](examples/Pascal/QuerySales.dpr) · [TTeeBISQL class](examples/Pascal/TeeBISQL.Client.pas) · [Download Pascal demo](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.4.0/TeeBI-SQL-0.4.0-Pascal-demo.zip) · [Build instructions](examples/Pascal/)
+[Delphi / Free Pascal demo](examples/Pascal/QuerySales.dpr) · [TTeeBISQL class](examples/Pascal/TeeBISQL.Client.pas) · [Download Pascal demo](https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.5.0/TeeBI-SQL-0.5.0-Pascal-demo.zip) · [Build instructions](examples/Pascal/)
 
 [Python](examples/sales.py) · [C](examples/sales.c) · [C++](examples/sales.cpp) · [C#](examples/Sales.cs) · [Delphi C API](examples/Sales.dpr) · [Rust](examples/sales.rs)
 
@@ -66,7 +72,7 @@ ORDER BY c.Name;
 
 [Run the examples](examples/README.md) · [Query files](docs/files.md) · [API reference](docs/api.md) · [Build and platforms](docs/build.md)
 
-## Dynamic PIVOT with GROUP BY (0.5 development build)
+## Dynamic PIVOT with GROUP BY (v0.5.0)
 
 To compare monthly sales across years, put `COLUMNS` after the year dimension.
 TeeBI discovers the years from the data. There is no separate `PIVOT` clause
@@ -96,35 +102,15 @@ Filters may leave empty categories in the grid. Use plain aggregates without
 `HAVING` or arithmetic on aggregate results.
 
 Try [monthly sales](examples/pivot.sql) and [calendar dates](examples/calendar-pivot.sql)
-with a build from the updated TeeBI sources. Version 0.4.0 predates this syntax.
+with a build from the updated TeeBI sources.
 
-## Roadmap
+## Roadmap for v0.6
 
-### v0.5.0
+These items are planned. The syntax may change. The goal is to reuse TeeBI
+importers without adding runtime dependencies or database engines.
 
-Checked items are implemented in the development sources. Unchecked items
-are planned, and their example syntax may change. The goal is to reuse
-TeeBI importers without adding runtime dependencies or database engines.
-See [supported file sources](docs/files.md) for current behavior.
-
-#### Dynamic pivots
-
-- [x] Generate pivot tables with `GROUP BY ... ROWS` and `COLUMNS`.
-- [x] Combine multiple row and column dimensions with multiple measures.
-- [x] Preserve dimension layouts when converting between native queries and SQL.
-
-#### Phase 2 -- File sources
-
-- [x] Read local and remote GZIP files such as `FROM 'sales.csv.gz'`.
-- [x] Search USTAR archives (`.tar`, `.tar.gz`, `.tgz`) with patterns such as `FROM 'history.tar.gz/**/*.csv'`.
-- [x] Select an [Excel worksheet](docs/files.md#select-an-excel-worksheet-or-html-table) with `FROM 'report.xlsx/January'`.
-- [x] Select an HTML table with `FROM 'report.html/Table2'` or by its ID.
-- [ ] Extract tables from PDFs.
 - [ ] Read tables from text database dumps without running a database engine.
 - [ ] Query nested containers such as `FROM 'backup.zip/report.xlsx/January'`.
-
-#### Phase 2 -- Performance
-
 - [ ] Cache data across queries and invalidate it when the source changes.
 - [ ] Extract only matching ZIP entries.
 - [ ] Apply metadata filters such as `_filename` before importing files.

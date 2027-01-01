@@ -1,6 +1,6 @@
 # Run the examples
 
-## Dynamic pivots (0.5 development build)
+## Dynamic pivots (v0.5.0 preview)
 
 Run each script once in a fresh session. Both create their own sample data.
 
@@ -9,13 +9,19 @@ Run each script once in a fresh session. Both create their own sample data.
 
 Run `python check.py` from the repository root after building the library to verify both results.
 
-## Excel and HTML selectors (0.5 development build)
+## Excel and HTML selectors (v0.5.0 preview)
 
 Run [worksheet.sql](worksheet.sql) with network access to group sales from
 the public workbook on berneda.com. The eight sample rows total 760.
 For an offline HTML example, [html_tables.py](html_tables.py) creates two tables
 and selects the second one by ID and by position. Both examples require
 a build with the corresponding importers enabled.
+
+## PDF text tables (Delphi builds)
+
+Run `SELECT City, Amount FROM 'sales.pdf' ORDER BY City` from this directory.
+The [sample PDF](sales.pdf) contains Paris (10) and Rome (21).
+See [PDF limitations](../docs/files.md#query-a-pdf).
 
 ## Sales examples
 
@@ -149,7 +155,7 @@ Run [sources.sql](sources.sql) in this directory with only the two supplied
 CSVs. The expected totals are 145 for orders.csv and 31 for sales.csv.
 Run [python sources.py](sources.py) to compare the same totals after packing
 the files into temporary ZIP and USTAR archives. The demo also reads
-`sales.csv.gz`. These archive examples require the 0.5 development build.
+`sales.csv.gz`. These archive examples require the v0.5.0 preview.
 With Koffi installed, run
 `node sales.cjs --files` to execute the same SQL from Node.js. The Python
 and Node.js examples load the native library from the working directory.

@@ -11,6 +11,7 @@ read CSV, JSON and native TeeBI tables, return JSON and export CSV or JSON.
 | TOML | .toml | | |
 | JSON | .json | json | .json |
 | XML | .xml | xml | .xml |
+| PDF text table | .pdf | | |
 | HTML table | .html, .htm | html, htm | .html, .htm |
 | Markdown table | .md | md | .md |
 | Excel workbook | .xlsx | | .xlsx |
@@ -24,9 +25,25 @@ In-memory JSON preserves the columns and rows of each result set. A JSON
 file contains a single array of records for reimport. Binary formats are
 file-only. The engine buffers results before writing.
 
+## Query a PDF
+
+The Delphi builds use TeeBI's PDF text importer. Run this query from
+the examples folder to get 31 from [sales.pdf](../examples/sales.pdf).
+
+```sql
+SELECT SUM(Amount) AS Total FROM 'sales.pdf';
+```
+
+The importer selects the largest aligned block of text cells it detects.
+If no table is detected it tries the extracted text as tab-separated data.
+Check column names and totals against the document. Layouts with merged
+cells or unusual fonts can produce unexpected results. Image-only scans
+require OCR elsewhere. There is no page or table selector for PDF.
+The headless Free Pascal build excludes this importer.
+
 ## Select an Excel worksheet or HTML table
 
-The 0.5 development build accepts a selector after the file extension
+The v0.5.0 preview accepts a selector after the file extension
 in a local path or HTTP(S) URL. Keep the entire source in single quotes.
 
 ```sql
@@ -147,7 +164,7 @@ BI.SQL.Script unit. Each direct file reference reads the file again.
 Use single quotes and double embedded apostrophes. Only run trusted SQL.
 Scripts can read local files with the permissions of the host process.
 
-## Query a GZIP file (0.5 development build)
+## Query a GZIP file (v0.5.0 preview)
 
 ```sql
 SELECT SUM(Amount) FROM 'sales.csv.gz';
@@ -161,7 +178,7 @@ For `sales.csv.gz`, `_filename` is `sales.csv`, `_extension` is `csv` and
 `_archive` identifies the compressed source. Allow enough temporary disk
 space for the expanded file.
 
-## Query TAR archives (0.5 development build)
+## Query TAR archives (v0.5.0 preview)
 
 The reader supports POSIX USTAR regular files and directories. Use
 `.tar`, `.tar.gz` or `.tgz`. A bare archive returns supported top-level

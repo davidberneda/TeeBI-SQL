@@ -53,6 +53,10 @@ def exercise(db, root):
         return run(db, f"select {fields} from '{quoted}'")[0]["rows"]
 
     book = root / "report.xlsx"
+    pdf = root / "sales.pdf"
+    pdf.write_bytes((Path(__file__).parent / "examples/sales.pdf").read_bytes())
+    assert rows(pdf, "_filename,Amount") == [["sales.pdf", 10], ["sales.pdf", 21]]
+    (root / "empty.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
     make_workbook(book)
     assert rows(book / "january", "Amount") == [[15]]
     assert rows(book / "Last Month", "_filename,Amount") == [["report.xlsx", 42]]
@@ -74,7 +78,7 @@ def exercise(db, root):
     broken = root / "broken.html"
     broken.write_text("<html><table></html>")
     for path in (page, book, page / "Table4", book / "Missing", single / "wrong",
-                 duplicate / "sales", broken / "Table1"):
+                 duplicate / "sales", broken / "Table1", root / "empty.pdf"):
         try:
             rows(path)
         except ValueError:
@@ -187,6 +191,7 @@ def exercise(db, root):
         thread.start()
         try:
             url = f"http://127.0.0.1:{server.server_port}"
+            assert rows(url + "/sales.pdf", "sum(Amount)") == [[31]]
             assert rows(url + "/report.xlsx/January", "_url,Amount") == [[url + "/report.xlsx", 15]]
             assert rows(url + "/report.html/Table2") == [[42]]
             assert rows(url + "/good.csv?v=2") == [["Oslo", 2]]

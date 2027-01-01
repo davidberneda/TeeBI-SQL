@@ -142,6 +142,10 @@ if __name__ == "__main__":
     db = open_db()
     try:
         os.chdir(examples)
+        if not fpc:
+            assert run(db, "select City,Amount from 'sales.pdf' order by City")[0]["rows"] == [
+                ["Paris", 10], ["Rome", 21]]
+            assert run(db, "select sum(Amount) from 'sales.pdf'")[0]["rows"] == [[31]]
         calendar = run(db, Path("calendar-pivot.sql").read_text())[0]
         assert calendar["columns"][1:] == ["2024", "2025"], calendar
         assert calendar["rows"] == [[1, 5, 15]] + [[i, None, None] for i in range(2, 12)] + [[12, None, 30]]

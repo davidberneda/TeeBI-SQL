@@ -2,7 +2,7 @@
 
 ## Linux x86-64 with Free Pascal (experimental)
 
-Build v0.4.0 against [TeeBI c35e130](https://github.com/Steema/TeeBI/commit/c35e130).
+Build v0.5.0 against [TeeBI 3ef70b0](https://github.com/Steema/TeeBI/commit/3ef70b0).
 On Debian 13 with Free Pascal 3.2.2, run from the TeeBI-SQL checkout:
 
 ```sh
@@ -37,6 +37,17 @@ with -LinuxSDK, -MacSDK and -NDK. Outputs go to build/`<platform>`.
 The optional iosdevice64 and iossimarm64 targets require -DeviceSDK and
 -SimulatorSDK respectively. Both need an imported Apple SDK. Linking,
 framework packaging and signing for iOS remain unverified.
+
+## v0.5.0 binary preview
+
+Use [TeeBI 3ef70b0](https://github.com/Steema/TeeBI/commit/3ef70b0).
+Delphi Win64 and Linux x64 passed the library and file-source tests.
+The Linux FPC build passed `check.py --fpc` with its library path.
+The headless build excludes PDF, XLSX, HTML and GeoJSON.
+Delphi HTTP access on Linux needs libcurl.so. Debian 13 tests used
+libcurl4-openssl-dev. Local file queries do not require libcurl.
+Android and macOS binaries are cross-compiled and untested on devices for this version.
+The macOS binaries are unsigned.
 
 ## v0.4.0 binary preview
 
