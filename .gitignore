@@ -83,3 +83,4 @@ __recovery/
 !/build/CrossBuild.ps1
 !/build/BuildFPC.sh
 __pycache__/
+/site/drafts/
