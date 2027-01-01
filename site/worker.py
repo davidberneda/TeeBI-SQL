@@ -25,6 +25,17 @@ FROM 'Restaurants.bi'
 GROUP BY borough
 HAVING COUNT(*) >= {minimum}
 ORDER BY borough"""
+elif kind == "files":
+    # Only the two bundled CSVs may participate in this preset.
+    files = sorted(Path.cwd().glob("*.csv"))
+    if [p.name for p in files] != ["orders.csv", "sales.csv"] or any(
+            p.is_symlink() or not p.is_file() for p in files):
+        raise ValueError("Unexpected sample files")
+    sql = f"""SELECT _filename, SUM(Amount) AS Total
+FROM '*.csv'
+WHERE Amount >= {minimum}
+GROUP BY _filename
+ORDER BY _filename"""
 elif kind == "join":
     sql = f"""SELECT c.Name, SUM(s.Amount) AS Total
 FROM 'orders.csv' s

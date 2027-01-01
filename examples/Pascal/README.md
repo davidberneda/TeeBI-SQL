@@ -1,5 +1,24 @@
 # Delphi and Free Pascal
 
+## Direct parser demo
+
+[QuerySources.dpr](QuerySources.dpr) uses TeeBI source units directly.
+Add the TeeBI `sources` directory to the compiler search path. Build the
+console project with Delphi or with Free Pascal in Delphi mode and the
+`TEEBI_HEADLESS` define. The executable takes one quoted path and prints
+tab-separated rows. From the repository root, try these commands.
+
+```text
+QuerySources "examples/orders.csv"
+QuerySources "examples/*.csv"
+QuerySources "sales.zip/**/*.csv"
+```
+
+The last command expects your own archive. See [file sources](../../docs/files.md)
+for the matching rules. No TeeBI-SQL shared library is used by this demo.
+
+## Shared library client
+
 Open [QuerySales.dpr](QuerySales.dpr) or add [TeeBISQL.Client.pas](TeeBISQL.Client.pas)
 to an existing desktop project. No components or TeeBI sources are required.
 

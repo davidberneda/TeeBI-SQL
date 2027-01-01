@@ -7,6 +7,13 @@ and Restaurants.databi from the [sample collection](https://github.com/Steema/Te
 into sampledata/ under that private directory. The web service needs read
 access only. Use PHP 8, Python 3 and GNU timeout on Linux x64.
 
+The multiple CSV preset expects exactly orders.csv and sales.csv in the
+private sample directory. Keep the directory read-only to the web account.
+Never allow uploads or symbolic links there. The PHP endpoint accepts GET
+with only kind and min. The worker selects the source independently. There
+is no remote URL or user-selected folder preset. Run site/test_live.py
+after deployment to verify the presets and rejected parameters.
+
 The browser sends a preset and an integer. The worker reconstructs SQL using
 fixed paths and a bounded number. Never forward client SQL to the library.
 Run the worker with a low-privilege account. Limit request rates and concurrent

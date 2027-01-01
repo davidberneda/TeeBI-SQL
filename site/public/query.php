@@ -3,7 +3,8 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store');
 $kind = $_GET['kind'] ?? '';
 $min = $_GET['min'] ?? '';
-if (!in_array($kind, ['csv','json','xlsx','xml','join','restaurants'], true)
+if ($_SERVER['REQUEST_METHOD'] !== 'GET' || array_diff(array_keys($_GET), ['kind','min'])
+    || !in_array($kind, ['csv','json','xlsx','xml','join','restaurants','files'], true)
     || !is_string($min) || !preg_match('/^[0-9]{1,3}$/D', $min)) {
     http_response_code(400);
     exit('{}');

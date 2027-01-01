@@ -123,3 +123,13 @@ For bundled assets, copy the asset to an app file first.
 
 The Windows x64 examples for C, C++, C#, Delphi, Rust, Python, PHP, Node.js,
 Java and Kotlin returned 31. The Swift and Dart examples have not been run.
+
+## Combine files with v0.4.0
+
+Run [sources.sql](sources.sql) in this directory with only the two supplied
+CSVs. The expected totals are 145 for orders.csv and 31 for sales.csv.
+Run [python sources.py](sources.py) to compare the same totals after packing
+the files into a temporary ZIP. With Koffi installed, run
+`node sales.cjs --files` to execute the same SQL from Node.js. The Python
+and Node.js examples load the native library from the working directory.
+See [QuerySources](Pascal/QuerySources.dpr) for direct use of TSQLParser.

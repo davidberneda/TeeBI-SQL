@@ -61,6 +61,55 @@ BI.SQL.Script unit. Each direct file reference reads the file again.
 Use single quotes and double embedded apostrophes. Only run trusted SQL.
 Scripts can read local files with the permissions of the host process.
 
+## Query folders, patterns, ZIP archives and URLs
+
+These examples require a build with the extended TeeBI source reader.
+The [native parser demo](../examples/Pascal/QuerySources.dpr) uses the same
+reader as script queries and imports.
+
+```sql
+SELECT * FROM 'sales/';
+SELECT * FROM 'sales/202?-*.csv';
+SELECT _filename, SUM(Amount) AS Total
+FROM 'sales/**/*.csv' GROUP BY _filename;
+SELECT * FROM 'sales.zip/2026/orders.csv';
+SELECT * FROM 'sales.zip/**/*.json';
+SELECT * FROM 'https://example.org/orders.csv';
+SELECT * FROM 'https://example.org/sales.zip/*.csv';
+```
+
+Folders and bare ZIPs include supported tables at the top level. Use
+`*` for any sequence, `?` for one character and `**/` before the file name
+to include subfolders. Matching follows the platform's mask rules. A URL
+must identify a single resource with a supported extension. A ZIP member
+pattern is evaluated locally after downloading the archive. HTTP directory
+listing, nested archives and remote two-file .bi tables are unsupported.
+
+Files are read in sorted path order. Rows retain duplicates. Columns align
+by name, absent values become NULL and new columns are appended. Integer
+widths widen to Int64 and mixed integer and floating point values to Double.
+Incompatible types and empty matches raise errors. Use ORDER BY when row
+order matters. Folder scans skip unsupported formats, including SQL scripts.
+
+Plain SELECT * keeps the original schema. Name any of `_filename`, `_filepath`,
+`_folder`, `_extension`, `_archive`, `_url` and `_row_number` in a query to
+include source information. A physical column of the same name wins. Row
+numbers restart at one per file. ZIP paths are relative to the archive root.
+Unavailable values are NULL. Avoid credentials in URLs since metadata can
+expose the URL.
+
+Use trusted SQL and trusted files only. The host can access local files and
+network resources. Downloads and full archive extraction use temporary disk
+space with no built-in size quotas. Native applications can set
+`TSQLParser.DisableRemoteFiles := True` at startup to disable HTTP and HTTPS.
+
+After building the library, run `python check.py` and `python test_sources.py`.
+Pass the path to the compiled QuerySources executable as the optional first
+argument to test both entry points. The tests generate fixtures and serve
+HTTP on loopback. Compile and run [SourceChecks.dpr](../SourceChecks.dpr)
+with the same settings as QuerySources for native lifetime, quoting,
+provenance and remote access checks.
+
 ## Combine CSV and JSON rows
 
 Run [combine.sql](../examples/combine.sql) in a fresh session with the working

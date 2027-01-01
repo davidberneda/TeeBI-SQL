@@ -12,16 +12,22 @@ lib.teebi_error.argtypes, lib.teebi_error.restype = [ptr], c.c_char_p
 lib.teebi_free.argtypes, lib.teebi_free.restype = [ptr], None
 lib.teebi_close.argtypes, lib.teebi_close.restype = [ptr], None
 
-db = lib.teebi_open()
-if not db:
-    raise RuntimeError("Cannot open TeeBI")
-try:
-    result = lib.teebi_query(db, b"SELECT SUM(Amount) AS total FROM 'sales.csv'")
-    if not result:
-        raise RuntimeError(lib.teebi_error(db).decode())
+
+def query(sql):
+    db = lib.teebi_open()
+    if not db:
+        raise RuntimeError("Cannot open TeeBI")
     try:
-        print(c.string_at(result).decode())
+        result = lib.teebi_query(db, sql.encode())
+        if not result:
+            raise RuntimeError(lib.teebi_error(db).decode())
+        try:
+            return c.string_at(result).decode()
+        finally:
+            lib.teebi_free(result)
     finally:
-        lib.teebi_free(result)
-finally:
-    lib.teebi_close(db)
+        lib.teebi_close(db)
+
+
+if __name__ == "__main__":
+    print(query("SELECT SUM(Amount) AS total FROM 'sales.csv'"))

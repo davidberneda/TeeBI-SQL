@@ -11,7 +11,9 @@ const close = lib.func('void teebi_close(void *db)');
 const db = open();
 if (!db) throw new Error('Cannot open TeeBI');
 try {
-    const result = query(db, "SELECT SUM(Amount) AS total FROM 'sales.csv'");
+    const result = query(db, process.argv.includes("--files")
+        ? require("node:fs").readFileSync("sources.sql", "utf8")
+        : "SELECT SUM(Amount) AS total FROM 'sales.csv'");
     if (!result) throw new Error(error(db));
     try {
         console.log(koffi.decode(result, 'char', -1));

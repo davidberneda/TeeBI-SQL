@@ -2,7 +2,7 @@
 
 ## Linux x86-64 with Free Pascal (experimental)
 
-Build both v0.3.0 variants against [TeeBI f29195e](https://github.com/Steema/TeeBI/commit/f29195e).
+Build v0.4.0 against [TeeBI c35e130](https://github.com/Steema/TeeBI/commit/c35e130).
 On Debian 13 with Free Pascal 3.2.2, run from the TeeBI-SQL checkout:
 
 ```sh
@@ -37,6 +37,17 @@ with -LinuxSDK, -MacSDK and -NDK. Outputs go to build/`<platform>`.
 The optional iosdevice64 and iossimarm64 targets require -DeviceSDK and
 -SimulatorSDK respectively. Both need an imported Apple SDK. Linking,
 framework packaging and signing for iOS remain unverified.
+
+## v0.4.0 binary preview
+
+Use the engine revision above for every target. Run python check.py and
+python test_sources.py on the host. The latter uses a loopback HTTP server
+and temporary CSV and ZIP fixtures. Run SourceChecks.dpr and the native
+QuerySources demo as described in [file sources](files.md). Windows x64
+and Linux x64 passed the library checks. Delphi Win32, Win64 and FPC Win64
+passed native parser checks. macOS and Android were cross-compiled only.
+Use trusted SQL and trusted files. Network sources need an HTTP backend
+and HTTPS support requires the platform TLS runtime.
 
 ## v0.3.0 binary preview
 

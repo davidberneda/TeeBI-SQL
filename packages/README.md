@@ -59,7 +59,7 @@ is decoded in Python and Node.js and returned as a string in .NET.
 ## Build the packages
 
 Use Python with wheel, npm and the .NET 8 SDK. Download the Windows and Linux
-x64 archives from [v0.3.0](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.3.0)
+x64 archives from [v0.4.0](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.4.0)
 to one directory. Run `python packages/build.py <archive-directory>` from
 the repository root. The script checks the pinned SHA-256 values before
 packaging. Outputs go to `build/packages`.

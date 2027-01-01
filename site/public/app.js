@@ -1,18 +1,19 @@
 const get = id => document.getElementById(id);
 const sql = get('sql');
 const base = 'https://github.com/Steema/TeeBI/tree/master/sampledata';
-const formats = {csv:'CSV',json:'JSON',xlsx:'Excel',xml:'XML',join:'CSV + JSON',restaurants:'NYC restaurants'};
+const formats = {csv:'CSV',json:'JSON',xlsx:'Excel',xml:'XML',join:'CSV + JSON',restaurants:'NYC restaurants',files:'Multiple CSVs'};
 let current, template, request = 0;
 function select(kind) {
   current = kind;
   const join = kind === 'join', ny = kind === 'restaurants';
   template = ny ? "SELECT borough, COUNT(*) AS Places\nFROM 'Restaurants.bi'\nGROUP BY borough\nHAVING COUNT(*) >= #\nORDER BY borough" :
+    kind === 'files' ? "SELECT _filename, SUM(Amount) AS Total\nFROM '*.csv'\nWHERE Amount >= #\nGROUP BY _filename\nORDER BY _filename" :
     join ? "SELECT c.Name, SUM(s.Amount) AS Total\nFROM 'orders.csv' s\nJOIN 'customers.json' c ON s.CustomerID = c.ID\nWHERE s.Amount >= #\nGROUP BY c.Name\nHAVING SUM(s.Amount) > 0\nORDER BY c.Name" :
     "SELECT Country, SUM(Amount) AS Total\nFROM 'sales."+kind+"'\nWHERE Amount >= #\nGROUP BY Country\nHAVING SUM(Amount) > 0\nORDER BY Country";
   sql.value = template.replace('#','0');
   for (const button of get('tabs').children) button.setAttribute('aria-pressed',button.dataset.kind === kind);
   get('files').replaceChildren();
-  for (const name of ny ? ['Restaurants.bi + Restaurants.databi'] : join ? ['orders.csv','customers.json'] : ['sales.'+kind]) {
+  for (const name of ny ? ['Restaurants.bi + Restaurants.databi'] : kind === 'files' ? ['orders.csv','sales.csv'] : join ? ['orders.csv','customers.json'] : ['sales.'+kind]) {
     const a = document.createElement('a');
     a.href = ny ? base : 'samples/'+name;
     if (!ny) a.download = name;
