@@ -14,6 +14,24 @@ import sys
 from check import open_db, close, run
 
 
+def make_workbook(path):
+    """Two worksheets with distinct values, using only the standard library."""
+    ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    with ZipFile(path, "w", ZIP_DEFLATED) as book:
+        book.writestr("xl/workbook.xml", f'<workbook xmlns="{ns}" xmlns:r="{rel}"><sheets>'
+                      '<sheet name="January" sheetId="1" r:id="r1"/>'
+                      '<sheet name="Last Month" sheetId="2" r:id="r2"/></sheets></workbook>')
+        book.writestr("xl/_rels/workbook.xml.rels",
+                      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                      + ''.join(f'<Relationship Id="r{i}" Type="{rel}/worksheet" Target="worksheets/sheet{i}.xml"/>'
+                                for i in (1, 2)) + '</Relationships>')
+        for i, value in enumerate((15, 42), 1):
+            book.writestr(f"xl/worksheets/sheet{i}.xml", f'<worksheet xmlns="{ns}"><sheetData>'
+                          '<row r="1"><c r="A1" t="inlineStr"><is><t>Amount</t></is></c></row>'
+                          f'<row r="2"><c r="A2"><v>{value}</v></c></row></sheetData></worksheet>')
+
+
 def exercise(db, root):
     folder = root / "monthly sales"
     (folder / "old").mkdir(parents=True)
@@ -33,6 +51,35 @@ def exercise(db, root):
     def rows(path, fields="*"):
         quoted = str(path).replace("'", "''")
         return run(db, f"select {fields} from '{quoted}'")[0]["rows"]
+
+    book = root / "report.xlsx"
+    make_workbook(book)
+    assert rows(book / "january", "Amount") == [[15]]
+    assert rows(book / "Last Month", "_filename,Amount") == [["report.xlsx", 42]]
+    sheet = (book / "January").as_posix().replace("'", "''")
+    assert run(db, f"select Amount,count(*) from '{sheet}' group by Amount")[0]["rows"] == [[15, 1]]
+    page = root / "report.html"
+    table = '<table {}><tr><th>Amount</th></tr><tr><td>{}</td></tr></table>'
+    first = table.format('id="sales"', 15)
+    page.write_text("<html><body>" + first + table.format("", 42) +
+                    table.format('name="Returns"', 3) + "</body></html>")
+    assert rows(page / "SALES") == [[15]]
+    assert rows(page / "Table2", "Amount") == [[42]]
+    assert rows(page / "Returns") == [[3]]
+    single = root / "single.htm"
+    single.write_text(first)
+    assert rows(single / "sales") == rows(single) == [[15]]
+    duplicate = root / "duplicate.htm"
+    duplicate.write_text("<html>" + first * 2 + "</html>")
+    broken = root / "broken.html"
+    broken.write_text("<html><table></html>")
+    for path in (page, book, page / "Table4", book / "Missing", single / "wrong",
+                 duplicate / "sales", broken / "Table1"):
+        try:
+            rows(path)
+        except ValueError:
+            continue
+        raise AssertionError(path)
 
     samples = Path(__file__).resolve().parents[1] / "BI" / "sampledata"
     if samples.exists():
@@ -140,6 +187,8 @@ def exercise(db, root):
         thread.start()
         try:
             url = f"http://127.0.0.1:{server.server_port}"
+            assert rows(url + "/report.xlsx/January", "_url,Amount") == [[url + "/report.xlsx", 15]]
+            assert rows(url + "/report.html/Table2") == [[42]]
             assert rows(url + "/good.csv?v=2") == [["Oslo", 2]]
             assert rows(url + "/good.csv.gz?v=2", "_filename,_url,Amount") == [
                 ["good.csv", url + "/good.csv.gz?v=2", 2]]

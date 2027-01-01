@@ -117,8 +117,8 @@ See [supported file sources](docs/files.md) for current behavior.
 
 - [x] Read local and remote GZIP files such as `FROM 'sales.csv.gz'`.
 - [x] Search USTAR archives (`.tar`, `.tar.gz`, `.tgz`) with patterns such as `FROM 'history.tar.gz/**/*.csv'`.
-- [ ] Select an Excel worksheet with `FROM 'report.xlsx/January'`.
-- [ ] Select an HTML table with `FROM 'report.html/Table2'`.
+- [x] Select an [Excel worksheet](docs/files.md#select-an-excel-worksheet-or-html-table) with `FROM 'report.xlsx/January'`.
+- [x] Select an HTML table with `FROM 'report.html/Table2'` or by its ID.
 - [ ] Extract tables from PDFs.
 - [ ] Read tables from text database dumps without running a database engine.
 - [ ] Query nested containers such as `FROM 'backup.zip/report.xlsx/January'`.

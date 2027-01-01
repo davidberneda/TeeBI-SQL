@@ -17,12 +17,37 @@ read CSV, JSON and native TeeBI tables, return JSON and export CSV or JSON.
 | GeoJSON features | .geojson | | |
 | Native TeeBI | .bi with .databi, .bidata | | .bidata |
 
-Use one table per file, including one populated worksheet for Excel.
-Use well-formed HTML with a single table. GeoJSON features become rows with
+Without a selector, use one table per file, including one populated
+worksheet for Excel. GeoJSON features become rows with
 property columns and geometry metadata. TXT output uses commas. TSV uses tabs.
 In-memory JSON preserves the columns and rows of each result set. A JSON
 file contains a single array of records for reimport. Binary formats are
 file-only. The engine buffers results before writing.
+
+## Select an Excel worksheet or HTML table
+
+The 0.5 development build accepts a selector after the file extension
+in a local path or HTTP(S) URL. Keep the entire source in single quotes.
+
+```sql
+SELECT SUM(Amount) FROM 'report.xlsx/Last Month';
+SELECT * FROM 'report.html/sales';
+SELECT * FROM 'report.htm/Table2';
+SELECT SUM(Amount) AS Total
+FROM 'https://berneda.com/teebi-sql/samples/sales.xlsx/Sheet1';
+```
+
+- Excel uses the worksheet name. Choose a populated sheet with one
+  contiguous table. Empty sheets are skipped by the importer.
+- HTML uses the table's `id`, falling back to `name`. If no name matches,
+  `Table1`, `Table2` and so on select tables in document order, starting at
+  one. The default importer expects well-formed XML-compatible HTML.
+- Names are case-insensitive. Missing or ambiguous names raise an error.
+  The source metadata describes the original file, without the selector.
+
+The existing readers import the document before selection. These formats
+are unavailable in the headless Free Pascal build. Archive members with
+an additional worksheet or table selector remain on the roadmap.
 
 ## Query configuration files
 

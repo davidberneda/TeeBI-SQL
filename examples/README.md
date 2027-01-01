@@ -9,6 +9,14 @@ Run each script once in a fresh session. Both create their own sample data.
 
 Run `python check.py` from the repository root after building the library to verify both results.
 
+## Excel and HTML selectors (0.5 development build)
+
+Run [worksheet.sql](worksheet.sql) with network access to group sales from
+the public workbook on berneda.com. The eight sample rows total 760.
+For an offline HTML example, [html_tables.py](html_tables.py) creates two tables
+and selects the second one by ID and by position. Both examples require
+a build with the corresponding importers enabled.
+
 ## Sales examples
 
 Clone the repository and open a terminal in this directory. Extract the library
