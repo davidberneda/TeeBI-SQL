@@ -42,6 +42,8 @@ Python, Node.js and .NET packages include the native engine for Windows x64 and 
 
 From the download directory, run `sudo apt install ./teebi-sql_0.4.0~rc1-1_amd64.deb`. No extra repository is needed.
 
+Read [INI, YAML and TOML files](docs/files.md#query-configuration-files) directly with `FROM` or `teebi_import`.
+
 ## Join CSV and JSON
 
 ```sql

@@ -31,6 +31,29 @@ def exercise(db, root):
         quoted = str(path).replace("'", "''")
         return run(db, f"select {fields} from '{quoted}'")[0]["rows"]
 
+    for ext, body in {
+        "ini": "; sample\n[one]\nname=Monitor\nprice=250\n[two]\nname=Keyboard\nprice=45.5\n",
+        "yaml": "products:\n  - name: Monitor\n    price: 250\n  - name: Keyboard\n    price: 45.5\n",
+        "yml": "- name: 'Monitor'\n  price: 250 # comment\n- name: Keyboard\n  price: 45.5\n",
+        "toml": '[[products]]\nname="Monitor"\nprice=250\n[[products]]\nname="Keyboard"\nprice=45.5\n',
+    }.items():
+        path = root / ("products." + ext)
+        path.write_text(body, encoding="utf-8")
+        assert rows(path, "name,price") == [["Monitor", 250], ["Keyboard", 45.5]], ext
+        assert rows(path, "sum(price)") == [[295.5]]
+    path = root / "codes.yml"
+    path.write_text('- code: "001"\n  note: "A # B"\n- code: "002"\n', encoding="utf-8")
+    assert rows(path) == [["001", "A # B"], ["002", None]]
+    for ext, body in [("ini", "a=1\na=2"), ("yaml", "x: *alias"), ("toml", "[broken")]:
+        path = root / ("bad." + ext)
+        path.write_text(body, encoding="utf-8")
+        try:
+            rows(path)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid input accepted: " + ext)
+
     expected = [["Paris", 1, None], ["Rome", 2.5, "IT"]]
     for source in (folder, archive):
         assert rows(source) == expected

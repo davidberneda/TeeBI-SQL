@@ -6,6 +6,9 @@ read CSV, JSON and native TeeBI tables, return JSON and export CSV or JSON.
 | Format | Read with FROM or teebi_import | teebi_query_format | teebi_export |
 | --- | --- | --- | --- |
 | Delimited text | .csv, .tsv, .txt | csv, tsv, txt | .csv, .tsv, .txt |
+| INI | .ini | | |
+| YAML | .yaml, .yml | | |
+| TOML | .toml | | |
 | JSON | .json | json | .json |
 | XML | .xml | xml | .xml |
 | HTML table | .html, .htm | html, htm | .html, .htm |
@@ -20,6 +23,64 @@ property columns and geometry metadata. TXT output uses commas. TSV uses tabs.
 In-memory JSON preserves the columns and rows of each result set. A JSON
 file contains a single array of records for reimport. Binary formats are
 file-only. The engine buffers results before writing.
+
+## Query configuration files
+
+Each file produces one table. INI and TOML sections become rows with a
+`Section` column. Keys before the first section form a separate row.
+For TOML, a series of `[[products]]` tables with the same name also works.
+YAML accepts a mapping or a block list of records, optionally under one
+root key. Nested mapping keys become dotted column names.
+
+Use simple scalar values on a single line. Numbers and booleans are inferred
+per column. Quote identifiers such as `"001"` to preserve leading zeros.
+Absent keys and YAML nulls become missing values. Column names are matched
+case-insensitively. Duplicate keys in a row raise an error.
+
+These readers cover a tabular subset. Avoid YAML anchors, aliases, tags,
+flow collections, multiline values and multiple documents, and TOML arrays,
+inline tables and multiple groups of array tables. Limits are 1,024 columns,
+10 million table cells and 64 nested YAML mapping levels.
+
+Save one of these examples under the corresponding filename.
+
+**products.ini**
+
+```ini
+[monitor]
+price=250
+[keyboard]
+price=45
+```
+
+**products.yml**
+
+```yaml
+products:
+  - name: Monitor
+    price: 250
+  - name: Keyboard
+    price: 45
+```
+
+**products.toml**
+
+```toml
+[[products]]
+name="Monitor"
+price=250
+[[products]]
+name="Keyboard"
+price=45
+```
+
+Each query returns 295.
+
+```sql
+SELECT SUM(price) FROM 'products.ini';
+SELECT SUM(price) FROM 'products.yml';
+SELECT SUM(price) FROM 'products.toml';
+```
 
 ## Query XML
 
