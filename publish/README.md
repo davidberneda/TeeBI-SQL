@@ -50,9 +50,11 @@ reuse of a version. Verify installation from a clean environment afterwards.
 - [PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/): configure
   a pending trusted publisher for davidberneda/TeeBI-SQL, distribution.yml,
   environment registries. No PyPI password is needed in the workflow.
-- [npm](https://docs.npmjs.com/trusted-publishers/): provision an authorized
-  publishing token in NPM_TOKEN for the initial upload, or configure trusted
-  publishing for an existing package. Preview builds use the next tag.
+- [npm](https://docs.npmjs.com/trusted-publishers/): set the trusted publisher
+  for `teebi-sql` to GitHub Actions, owner `davidberneda`, repository
+  `TeeBI-SQL`, workflow `distribution.yml` and environment `registries`.
+  The publish job uses GitHub OIDC with npm 11.5.1 or later on Node 24.
+  No npm token or interactive login is required. Preview builds use `next`.
 - [NuGet](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing):
   trust davidberneda/TeeBI-SQL, distribution.yml and the registries environment
   for TeeBI.Sql. Set the environment secret NUGET_USER to the NuGet profile

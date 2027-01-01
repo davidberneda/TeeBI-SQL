@@ -117,7 +117,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          registry-url: https://registry.npmjs.org
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
@@ -127,11 +126,11 @@ jobs:
         if: inputs.target == 'pypi' || inputs.target == 'bindings'
         with:
           packages-dir: wheels/
-      - name: npm
+      - name: Publish to npm with trusted publishing
         if: inputs.target == 'npm' || inputs.target == 'bindings'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish dist/*/bindings/*.tgz --ignore-scripts --access public --tag "${{ needs.prepare.outputs.channel }}"
+        run: |
+          npm --version
+          npm publish dist/*/bindings/*.tgz --ignore-scripts --access public --tag "${{ needs.prepare.outputs.channel }}"
       - name: NuGet trusted publishing login
         if: inputs.target == 'nuget' || inputs.target == 'bindings'
         id: nuget_login
