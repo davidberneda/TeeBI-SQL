@@ -1,5 +1,16 @@
 # Run the examples
 
+## Dynamic pivots (0.5 development build)
+
+Run each script once in a fresh session. Both create their own sample data.
+
+- [pivot.sql](pivot.sql) puts months on rows and years across columns. January has sales in both years. February has no value for 2025.
+- [calendar-pivot.sql](calendar-pivot.sql) derives both dimensions from a date. The result includes all twelve months, even those without orders.
+
+Run `python check.py` from the repository root after building the library to verify both results.
+
+## Sales examples
+
 Clone the repository and open a terminal in this directory. Extract the library
 for your process architecture from [Releases](https://github.com/davidberneda/TeeBI-SQL/releases)
 and put it next to [sales.csv](sales.csv). Keep the working directory here so
@@ -129,7 +140,9 @@ Java and Kotlin returned 31. The Swift and Dart examples have not been run.
 Run [sources.sql](sources.sql) in this directory with only the two supplied
 CSVs. The expected totals are 145 for orders.csv and 31 for sales.csv.
 Run [python sources.py](sources.py) to compare the same totals after packing
-the files into a temporary ZIP. With Koffi installed, run
+the files into temporary ZIP and USTAR archives. The demo also reads
+`sales.csv.gz`. These archive examples require the 0.5 development build.
+With Koffi installed, run
 `node sales.cjs --files` to execute the same SQL from Node.js. The Python
 and Node.js examples load the native library from the working directory.
 See [QuerySources](Pascal/QuerySources.dpr) for direct use of TSQLParser.

@@ -142,6 +142,24 @@ if __name__ == "__main__":
     db = open_db()
     try:
         os.chdir(examples)
+        calendar = run(db, Path("calendar-pivot.sql").read_text())[0]
+        assert calendar["columns"][1:] == ["2024", "2025"], calendar
+        assert calendar["rows"] == [[1, 5, 15]] + [[i, None, None] for i in range(2, 12)] + [[12, None, 30]]
+        pivot = run(db, Path("pivot.sql").read_text())
+        assert pivot == [{"columns": ["SalesMonth", "2024", "2025"],
+                          "rows": [["Jan", 10, 15], ["Feb", 20, None]]}], pivot
+        for axes in ("SalesMonth ROWS, SalesYear columns", "BI_ROWS(SalesMonth), BI_ITEMS(SalesYear)", "1, 2 COLUMNS"):
+            assert run(db, f"select SalesMonth, SalesYear, sum(Amount) from MonthlySales group by {axes} order by SalesMonth desc") == pivot
+        assert run(db, "select sum(Amount) as Total, count(*) as N from MonthlySales group by SalesMonth, SalesYear columns") == [
+            {"columns": ["SalesMonth", "Total_2024", "Total_2025", "N_2024", "N_2025"],
+             "rows": [["Feb", 20, None, 1, 0], ["Jan", 10, 15, 1, 1]]}]
+        assert run(db, "select sum(Amount) from MonthlySales group by SalesMonth columns, SalesYear columns") == [
+            {"columns": ["Feb_2024", "Feb_2025", "Jan_2024", "Jan_2025"], "rows": [[20, None, 10, 15]]}]
+        assert run(db, """insert into MonthlySales values ('Jan', NULL, 4), ('Jan', 2026, 8);
+                          select SalesMonth as M, sum(Amount) from MonthlySales group by M, SalesYear columns""") == [
+            {"columns": ["M", "NULL", "2024", "2025", "2026"], "rows": [["Feb", None, 20, None, None], ["Jan", 4, 10, 15, 8]]}]
+        assert not query(db, b"select sum(Amount) from MonthlySales group by SalesYear columns rows")
+        assert not query(db, b"select sum(Amount) from MonthlySales group by SalesYear columns having sum(Amount)>10")
         grouped = run(db, "select Country,sum(Amount) from 'orders.xml' group by Country order by Country")
         assert grouped[0]["rows"] == [["UK", 30], ["US", 1]], grouped
         joined = run(db, Path("join.sql").read_text())

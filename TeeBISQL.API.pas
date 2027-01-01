@@ -32,7 +32,7 @@ function Input(P:PAnsiChar):string;
 begin
   if P=nil then raise Exception.Create('Missing argument');
   {$IFDEF FPC}
-  Result:=P;
+  Result:=UTF8String(P);
   {$ELSE}
   Result:=UTF8ToString(P);
   {$ENDIF}

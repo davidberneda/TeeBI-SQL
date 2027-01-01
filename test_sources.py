@@ -6,6 +6,9 @@ from subprocess import check_output
 from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import ZipFile, ZIP_DEFLATED
+import gzip
+import io
+import tarfile
 import sys
 
 from check import open_db, close, run
@@ -30,6 +33,43 @@ def exercise(db, root):
     def rows(path, fields="*"):
         quoted = str(path).replace("'", "''")
         return run(db, f"select {fields} from '{quoted}'")[0]["rows"]
+
+    samples = Path(__file__).resolve().parents[1] / "BI" / "sampledata"
+    if samples.exists():
+        original = rows(samples / "ChartXYZ.csv")
+        assert len(original) == 36
+        assert rows(samples / "ChartXYZ.csv.gz") == original
+        for suffix in ("tar", "tar.gz"):
+            sample = samples / ("ChartXYZ." + suffix)
+            assert rows(sample) == original
+            assert rows(sample / "nested/ChartXYZ.csv") == original
+            assert rows(sample / "**/*.csv") == original * 2
+            if len(sys.argv) > 1:
+                output = check_output([sys.argv[1], str(sample / "**/*.csv")], text=True)
+                assert len(output.splitlines()) == 72
+
+    def make_tar(name, kind=tarfile.REGTYPE):
+        data = io.BytesIO()
+        with tarfile.open(fileobj=data, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+            entry = tarfile.TarInfo(name)
+            entry.type = kind
+            body = b"City,Amount\nOslo,3\n"
+            entry.size = len(body)
+            tar.addfile(entry, io.BytesIO(body))
+        return data.getvalue()
+
+    raw = make_tar("old/c.csv")
+    (root / "sales.tgz").write_bytes(gzip.compress(raw))
+    assert rows(root / "sales.tgz/old/?.csv") == [["Oslo", 3]]
+    for bad in (raw[:600], b"x" + raw[1:], make_tar("../out.csv"),
+                make_tar("link.csv", tarfile.SYMTYPE), make_tar("/absolute.csv")):
+        path = root / "bad.tar"
+        path.write_bytes(bad)
+        try:
+            rows(path / "**/*.csv")
+        except ValueError:
+            continue
+        raise AssertionError("Invalid TAR accepted")
 
     for ext, body in {
         "ini": "; sample\n[one]\nname=Monitor\nprice=250\n[two]\nname=Keyboard\nprice=45.5\n",
@@ -69,10 +109,21 @@ def exercise(db, root):
 
     (root / "bad.csv").write_text("City,Amount\nParis,invalid\n")
     (root / "good.csv").write_text("City,Amount\nOslo,2\n")
+    packed = root / "good.csv.gz"
+    payload = gzip.compress((root / "good.csv").read_bytes())
+    packed.write_bytes(payload)
+    assert rows(packed) == [["Oslo", 2]]
+    assert rows(packed, "_filename,_extension,_archive") == [["good.csv", "csv", packed.as_posix()]]
+    if len(sys.argv) > 1:
+        assert check_output([sys.argv[1], str(packed)], text=True).startswith("Oslo\t")
+    (root / "bad.csv.gz").write_bytes(b"not compressed data")
+    (root / "short.csv.gz").write_bytes(payload[:-5])
+    (root / "bad.sql.gz").write_bytes(payload)
     with ZipFile(root / "bad.zip", "w") as z:
         z.writestr("../outside.csv", "City\nOslo\n")
     for path in (folder / "missing*.csv", root / "*.csv", root / "bad.zip",
-                 archive / "../good.csv", folder / "skip.sql"):
+                 archive / "../good.csv", folder / "skip.sql", root / "bad.csv.gz",
+                 root / "short.csv.gz", root / "bad.sql.gz"):
         try:
             rows(path)
         except ValueError:
@@ -90,7 +141,10 @@ def exercise(db, root):
         try:
             url = f"http://127.0.0.1:{server.server_port}"
             assert rows(url + "/good.csv?v=2") == [["Oslo", 2]]
+            assert rows(url + "/good.csv.gz?v=2", "_filename,_url,Amount") == [
+                ["good.csv", url + "/good.csv.gz?v=2", 2]]
             assert rows(url + "/sales.zip/*.csv") == expected
+            assert rows(url + "/sales.tgz/**/*.csv", "_filename,Amount") == [["c.csv", 3]]
             if len(sys.argv) > 1:
                 for resource in ("/good.csv?v=2", "/sales.zip/old/c.csv"):
                     output = check_output([sys.argv[1], url + resource], text=True)

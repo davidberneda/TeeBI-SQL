@@ -16,7 +16,7 @@ library TeeBISQL;
 
 {$IFDEF ANDROID}{$E so}{$ENDIF}
 
-uses {$IFDEF FPC}cthreads, cwstring,{$ENDIF} TeeBISQL.API;
+uses {$IF defined(FPC) and defined(UNIX)}cthreads, cwstring,{$ENDIF} TeeBISQL.API;
 
 {$IFDEF ANDROID}
 // RAD 13.2 emits a legacy .ctors entry that Android's loader does not run.

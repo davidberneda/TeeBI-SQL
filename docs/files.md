@@ -122,6 +122,41 @@ BI.SQL.Script unit. Each direct file reference reads the file again.
 Use single quotes and double embedded apostrophes. Only run trusted SQL.
 Scripts can read local files with the permissions of the host process.
 
+## Query a GZIP file (0.5 development build)
+
+```sql
+SELECT SUM(Amount) FROM 'sales.csv.gz';
+SELECT _filename, City FROM 'https://example.org/cities.csv.gz';
+```
+
+Use a single GZIP member with a supported table extension before `.gz`.
+TeeBI decompresses it into a temporary file and uses the existing reader
+for that extension. It ignores the filename stored inside the GZIP header.
+For `sales.csv.gz`, `_filename` is `sales.csv`, `_extension` is `csv` and
+`_archive` identifies the compressed source. Allow enough temporary disk
+space for the expanded file.
+
+## Query TAR archives (0.5 development build)
+
+The reader supports POSIX USTAR regular files and directories. Use
+`.tar`, `.tar.gz` or `.tgz`. A bare archive returns supported top-level
+tables. An explicit member or pattern selects which files to extract.
+Compressed archives first expand to a temporary TAR file.
+
+Run these examples from TeeBI's `sampledata` directory. Each archive
+contains the original 36-row table twice, once at each directory level.
+
+```sql
+SELECT COUNT(*) FROM 'ChartXYZ.csv.gz';             -- 36
+SELECT COUNT(*) FROM 'ChartXYZ.tar';                -- 36
+SELECT COUNT(*) FROM 'ChartXYZ.tar/nested/ChartXYZ.csv'; -- 36
+SELECT COUNT(*) FROM 'ChartXYZ.tar.gz/**/*.csv';    -- 72
+```
+
+The reader checks header checksums and entry sizes. It rejects links,
+special files and extended headers such as PAX and GNU long names.
+Use trusted inputs and allow space for the expanded data.
+
 ## Query folders, patterns, ZIP archives and URLs
 
 These examples require a build with the extended TeeBI source reader.
@@ -155,7 +190,7 @@ order matters. Folder scans skip unsupported formats, including SQL scripts.
 Plain SELECT * keeps the original schema. Name any of `_filename`, `_filepath`,
 `_folder`, `_extension`, `_archive`, `_url` and `_row_number` in a query to
 include source information. A physical column of the same name wins. Row
-numbers restart at one per file. ZIP paths are relative to the archive root.
+numbers restart at one per file. ZIP and TAR paths are relative to the archive root.
 Unavailable values are NULL. Avoid credentials in URLs since metadata can
 expose the URL.
 

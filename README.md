@@ -66,22 +66,65 @@ ORDER BY c.Name;
 
 [Run the examples](examples/README.md) · [Query files](docs/files.md) · [API reference](docs/api.md) · [Build and platforms](docs/build.md)
 
+## Dynamic PIVOT with GROUP BY (0.5 development build)
+
+To compare monthly sales across years, put `COLUMNS` after the year dimension.
+TeeBI discovers the years from the data. There is no separate `PIVOT` clause
+or fixed list of years to maintain.
+
+```sql
+SELECT SUM(Amount) AS Total FROM MonthlySales
+GROUP BY SalesMonth, SalesYear COLUMNS
+ORDER BY SalesMonth DESC;
+```
+
+| SalesMonth | 2024 | 2025 |
+| --- | ---: | ---: |
+| Jan | 10 | 15 |
+| Feb | 20 | NULL |
+
+With any explicit layout, unmarked dimensions default to `ROWS`. Without
+layout suffixes, TeeBI retains its automatic layout. Use `ROWS` on both
+dimensions to keep the years on rows. For a date field, use
+`GROUP BY MONTH(SoldOn) ROWS, YEAR(SoldOn) COLUMNS` for a twelve-month calendar.
+
+Scripts and the library return flat columns. Two column dimensions produce
+names such as `Jan_2025`. Multiple aggregates add a measure prefix such as
+`Total_2025` or `N_2025`. Use aliases to control those prefixes. Empty cells
+give `NULL` for SUM and zero for COUNT. A missing column key gets a `NULL` heading.
+Filters may leave empty categories in the grid. Use plain aggregates without
+`HAVING` or arithmetic on aggregate results.
+
+Try [monthly sales](examples/pivot.sql) and [calendar dates](examples/calendar-pivot.sql)
+with a build from the updated TeeBI sources. Version 0.4.0 predates this syntax.
+
 ## Roadmap
 
-Phase 2 will explore more data sources for `FROM`, reusing TeeBI's existing
-importers wherever possible. The examples below show proposed syntax in
-priority order. See [supported file sources](docs/files.md) for what works today.
+### v0.5.0
 
-| Priority | Goal | Proposed example |
-| --- | --- | --- |
-| 1 | Read GZ files and search TAR and TAR.GZ archives | `FROM 'sales.csv.gz'` or `FROM 'history.tar.gz/**/*.csv'` |
-| 2 | Select a worksheet in Excel or a table in HTML | `FROM 'report.xlsx/January'` or `FROM 'report.html/Table2'` |
-| 3 | Query individual tables in a SQLite database | `FROM 'northwind.db/Customers'` |
-| 4 | Extract tables from PDFs and database dumps | `FROM 'report.pdf/Table1'` or `FROM 'backup.dump/Orders'` |
-| 5 | Query tables inside nested containers | `FROM 'backup.zip/northwind.db/Customers'` |
+Checked items are implemented in the development sources. Unchecked items
+are planned, and their example syntax may change. The goal is to reuse
+TeeBI importers without adding runtime dependencies or database engines.
+See [supported file sources](docs/files.md) for current behavior.
 
-### Performance
+#### Dynamic pivots
 
-- Cache data across repeated queries and invalidate it when the source changes.
-- Read only matching ZIP entries to avoid extracting the entire archive.
-- Apply filters on metadata such as `_filename` before importing files, so queries can skip irrelevant data.
+- [x] Generate pivot tables with `GROUP BY ... ROWS` and `COLUMNS`.
+- [x] Combine multiple row and column dimensions with multiple measures.
+- [x] Preserve dimension layouts when converting between native queries and SQL.
+
+#### Phase 2 -- File sources
+
+- [x] Read local and remote GZIP files such as `FROM 'sales.csv.gz'`.
+- [x] Search USTAR archives (`.tar`, `.tar.gz`, `.tgz`) with patterns such as `FROM 'history.tar.gz/**/*.csv'`.
+- [ ] Select an Excel worksheet with `FROM 'report.xlsx/January'`.
+- [ ] Select an HTML table with `FROM 'report.html/Table2'`.
+- [ ] Extract tables from PDFs.
+- [ ] Read tables from text database dumps without running a database engine.
+- [ ] Query nested containers such as `FROM 'backup.zip/report.xlsx/January'`.
+
+#### Phase 2 -- Performance
+
+- [ ] Cache data across queries and invalidate it when the source changes.
+- [ ] Extract only matching ZIP entries.
+- [ ] Apply metadata filters such as `_filename` before importing files.

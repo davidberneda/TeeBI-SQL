@@ -1,0 +1,5 @@
+CREATE TABLE OrdersByDate (SoldOn DATE, Amount INTEGER);
+INSERT INTO OrdersByDate VALUES ('2024-01-02', 5), ('2025-01-03', 15), ('2025-12-10', 30);
+
+SELECT SUM(Amount) FROM OrdersByDate
+GROUP BY MONTH(SoldOn) ROWS, YEAR(SoldOn) COLUMNS;
