@@ -1,9 +1,9 @@
-param([string]$TeeBI = (Join-Path $PSScriptRoot '..\BI'),
+param([string]$TeeBI = (Join-Path $PSScriptRoot '..\..\BI'),
       [ValidateSet('Win32','Win64')][string[]]$Platforms = @('Win32','Win64'))
 
 $ErrorActionPreference = 'Stop'
 $sources = (Resolve-Path (Join-Path $TeeBI 'sources')).Path
-Push-Location $PSScriptRoot
+Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     foreach ($platform in $Platforms) {
         $compiler = if ($platform -eq 'Win32') { 'dcc32' } else { 'dcc64' }

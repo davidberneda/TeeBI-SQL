@@ -50,7 +50,7 @@ ORDER BY d.zone</code></pre>
 <h2>How to read the comparison</h2>
 <p>We used Windows x64, Python 3.14.7, TeeBI revision 46fbe80, SQLite 3.50.4, DuckDB 2.0.1 and Polars SQL 2.2.0. For each engine we ran three fresh processes in rotating order. Each query ran once to warm up and five times for measurement. The table shows the median of the three process medians.</p>
 <p>All fifteen ordered outputs agreed with SQLite in every trial. This dataset has no missing values and the region codes are short. A wider table, longer strings or different key frequencies could change the results. The numbers here come from a separate run from the before-and-after join experiment.</p>
-<p>These measurements use development code that is not included in the v0.2.0 binaries. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/BENCHMARKS.md">benchmark methodology and results</a>.</p>
+<p>These measurements use development code that is not included in the v0.2.0 binaries. See the <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/benchmarks/BENCHMARKS.md">benchmark methodology and results</a>.</p>
 </article>
 <aside><a href="./">Back to all articles</a></aside>
 <footer>&copy; 2026 · TeeBI-SQL · Steema Software</footer>

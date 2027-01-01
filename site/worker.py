@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "tests"))
 if sys.platform == "linux":
     import resource
     resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))

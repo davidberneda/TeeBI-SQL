@@ -1,4 +1,4 @@
-"""Run with python check.py after Build.ps1."""
+"""Run with python tests/check.py after build/Build.ps1."""
 import ctypes as c
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import sys
 
 fpc = __name__ == "__main__" and "--fpc" in sys.argv[2:]
-root = Path(__file__).resolve().parent
+root = Path(__file__).resolve().parents[1]
 if sys.platform == "win32":
     platform = f"Win{8 * c.sizeof(c.c_void_p)}"
     filename = "TeeBISQL.dll"
@@ -137,7 +137,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         check(Path(tmp))
     import os
-    examples = Path(__file__).resolve().parent / "examples"
+    examples = Path(__file__).resolve().parents[1] / "examples"
     original = Path.cwd()
     db = open_db()
     try:

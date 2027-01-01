@@ -54,7 +54,7 @@ def exercise(db, root):
 
     book = root / "report.xlsx"
     pdf = root / "sales.pdf"
-    pdf.write_bytes((Path(__file__).parent / "examples/sales.pdf").read_bytes())
+    pdf.write_bytes((Path(__file__).resolve().parents[1] / "examples/sales.pdf").read_bytes())
     assert rows(pdf, "_filename,Amount") == [["sales.pdf", 10], ["sales.pdf", 21]]
     (root / "empty.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
     make_workbook(book)
@@ -85,7 +85,7 @@ def exercise(db, root):
             continue
         raise AssertionError(path)
 
-    samples = Path(__file__).resolve().parents[1] / "BI" / "sampledata"
+    samples = Path(__file__).resolve().parents[2] / "BI" / "sampledata"
     if samples.exists():
         original = rows(samples / "ChartXYZ.csv")
         assert len(original) == 36

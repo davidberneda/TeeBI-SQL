@@ -1,7 +1,7 @@
 # Hosting the playground
 
 Deploy only public/ to the PHP document root under teebi-sql/. Keep a private
-copy of site/ including public/samples, check.py and build/linux64/libTeeBISQL.so
+copy of site/ including public/samples, tests/check.py and build/linux64/libTeeBISQL.so
 under the directory configured by $root in query.php. Copy Restaurants.bi
 and Restaurants.databi from the [sample collection](https://github.com/Steema/TeeBI/tree/master/sampledata)
 into sampledata/ under that private directory. The web service needs read

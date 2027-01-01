@@ -1,5 +1,5 @@
 param(
-    [string]$TeeBI = (Join-Path $PSScriptRoot '..\BI'),
+    [string]$TeeBI = (Join-Path $PSScriptRoot '..\..\BI'),
     [ValidateSet('linux64','osx64','osxarm64','android','android64','iosdevice64','iossimarm64')]
     [string[]]$Platforms = @('linux64','osx64','osxarm64','android','android64'),
     [string]$SDKs = "$env:USERPROFILE\Documents\Embarcadero\Studio\SDKs",
@@ -14,7 +14,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $sources = (Resolve-Path (Join-Path $TeeBI 'sources')).Path
 $lib = Join-Path (Split-Path (Get-Command dcc64).Source) '..\lib'
-Push-Location $PSScriptRoot
+Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     foreach ($target in $Platforms) {
         $out = "build\$target"

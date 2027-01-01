@@ -7,7 +7,7 @@ Run each script once in a fresh session. Both create their own sample data.
 - [pivot.sql](pivot.sql) puts months on rows and years across columns. January has sales in both years. February has no value for 2025.
 - [calendar-pivot.sql](calendar-pivot.sql) derives both dimensions from a date. The result includes all twelve months, even those without orders.
 
-Run `python check.py` from the repository root after building the library to verify both results.
+Run `python tests/check.py` from the repository root after building the library to verify both results.
 
 ## Excel and HTML selectors (v0.5.0 preview)
 

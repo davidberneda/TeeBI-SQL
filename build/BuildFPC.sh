@@ -2,7 +2,7 @@
 set -eu
 
 # Run from anywhere. The optional argument is the TeeBI checkout.
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 sources="${1:-../BI}/sources"
 out=build/linux64-fpc
 if [ ! -f "$sources/BI.SQL.Script.pas" ]; then

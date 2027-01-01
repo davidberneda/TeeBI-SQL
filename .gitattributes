@@ -1,2 +1,2 @@
-BuildFPC.sh text eol=lf
+build/BuildFPC.sh text eol=lf
 *.pdf binary

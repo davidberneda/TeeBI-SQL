@@ -241,10 +241,10 @@ network resources. Downloads and full archive extraction use temporary disk
 space with no built-in size quotas. Native applications can set
 `TSQLParser.DisableRemoteFiles := True` at startup to disable HTTP and HTTPS.
 
-After building the library, run `python check.py` and `python test_sources.py`.
+After building the library, run `python tests/check.py` and `python tests/test_sources.py`.
 Pass the path to the compiled QuerySources executable as the optional first
 argument to test both entry points. The tests generate fixtures and serve
-HTTP on loopback. Compile and run [SourceChecks.dpr](../SourceChecks.dpr)
+HTTP on loopback. Compile and run [SourceChecks.dpr](../tests/SourceChecks.dpr)
 with the same settings as QuerySources for native lifetime, quoting,
 provenance and remote access checks.
 

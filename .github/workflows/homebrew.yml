@@ -32,7 +32,7 @@ jobs:
         run: |
           lib="$(brew --prefix local/teebi/teebi-sql)/lib/libTeeBISQL"
           if [ "$(uname)" = Darwin ]; then
-            python3 check.py "$lib.dylib"
+            python3 tests/check.py "$lib.dylib"
           else
-            python3 check.py "$lib.so"
+            python3 tests/check.py "$lib.so"
           fi

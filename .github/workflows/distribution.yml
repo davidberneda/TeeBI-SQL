@@ -51,7 +51,7 @@ jobs:
         run: |
           python publish/prepare.py deb
           dpkg-deb -x build/publish/*/apt/*.deb build/extracted
-          python check.py build/extracted/usr/lib/x86_64-linux-gnu/libTeeBISQL.so
+          python tests/check.py build/extracted/usr/lib/x86_64-linux-gnu/libTeeBISQL.so
           python publish/prepare.py brew
           ruby -c build/publish/*/Formula/teebi-sql.rb
       - uses: actions/upload-artifact@v7
@@ -92,7 +92,7 @@ jobs:
           $dest = "$env:RUNNER_TEMP\teebi-check"
           $p = Start-Process -FilePath $exe.FullName -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dest`"" -Wait -PassThru -WindowStyle Hidden
           if ($p.ExitCode) { throw "Installation failed" }
-          python check.py "$dest/TeeBISQL.dll"
+          python tests/check.py "$dest/TeeBISQL.dll"
       - uses: actions/upload-artifact@v7
         with:
           name: winget

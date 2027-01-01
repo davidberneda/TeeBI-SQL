@@ -27,8 +27,8 @@ build/bench-env/Scripts/python.exe -m pip install duckdb==2.0.1 polars==2.2.0 pa
 build/bench-env/Scripts/python.exe benchmarks/run.py
 ```
 
-The [runner](benchmarks/run.py) replaces build/orders.csv, build/zones.csv and
-[results.json](benchmarks/results.json). The original run used Windows 11 build
+The [runner](run.py) replaces build/orders.csv, build/zones.csv and
+[results.json](results.json). The original run used Windows 11 build
 26300, Intel family 6 model 186, 20 logical processors, default thread counts.
 The 7,893,095-byte CSV contains 20 regions and integer amounts from 1 to 1000
 (seed 130). All 15 runs matched independent Python totals.
@@ -72,7 +72,7 @@ labels, including Missing. Nested fields were not compared.
 ## SQL syntax comparison on the development build
 
 Win64 with [TeeBI 46fbe80](https://github.com/Steema/TeeBI/commit/46fbe80), before further GROUP BY work. The v0.2.0 release uses the earlier join implementation.
-All four engines executed the [same 15 SQL statements](benchmarks/syntax.py) over the million rows described above. Polars uses SQLContext here. pandas has no equivalent built-in SQL execution API, so the earlier dataframe comparison remains separate.
+All four engines executed the [same 15 SQL statements](syntax.py) over the million rows described above. Polars uses SQLContext here. pandas has no equivalent built-in SQL execution API, so the earlier dataframe comparison remains separate.
 
 Elapsed milliseconds including SQL execution and result conversion to Python. Each cell is the median of three fresh process medians, with one warm-up and five timed calls per query. Data loading is excluded. All ordered result rows matched SQLite in every trial. The input has no nulls and only 20 distinct region labels.
 
@@ -96,7 +96,7 @@ Elapsed milliseconds including SQL execution and result conversion to Python. Ea
 
 The grouped join benefits from partial aggregation. Adding WHERE uses the general join path and costs substantially more. ORDER BY with LIMIT and combined predicates also merit investigation. These results apply to this distribution and machine.
 
-Use the Python environment above and a Win64 DLL built from the indicated TeeBI revision. The script regenerates build/orders.csv and build/zones.csv and replaces [syntax.json](benchmarks/syntax.json), which records SQL, engine versions, DLL digest and individual trial medians.
+Use the Python environment above and a Win64 DLL built from the indicated TeeBI revision. The script regenerates build/orders.csv and build/zones.csv and replaces [syntax.json](syntax.json), which records SQL, engine versions, DLL digest and individual trial medians.
 
 ~~~powershell
 build/bench-env/Scripts/python.exe -B benchmarks/syntax.py build/Win64/TeeBISQL.dll
@@ -104,4 +104,4 @@ build/bench-env/Scripts/python.exe -B benchmarks/syntax.py build/Win64/TeeBISQL.
 
 ## Linux compiler comparison
 
-[Delphi 13.2 and Free Pascal 3.2.2 on the same Linux CPU](benchmarks/compilers.md)
+[Delphi 13.2 and Free Pascal 3.2.2 on the same Linux CPU](compilers.md)

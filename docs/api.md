@@ -1,6 +1,6 @@
 # C API
 
-See [teebi_sql.h](../teebi_sql.h) for the C ABI and [check.py](../check.py)
+See [teebi_sql.h](../teebi_sql.h) for the C ABI and [check.py](../tests/check.py)
 for a working Python ctypes example. Windows callers can load the exports
 by name with LoadLibrary and GetProcAddress.
 

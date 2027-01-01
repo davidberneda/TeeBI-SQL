@@ -7,8 +7,8 @@ On Debian 13 with Free Pascal 3.2.2, run from the TeeBI-SQL checkout:
 
 ```sh
 sudo apt install fp-compiler fp-units-base fp-units-fcl fp-units-db fp-units-net fp-units-misc gcc libc6-dev binutils python3
-sh BuildFPC.sh ../BI
-python3 check.py build/linux64-fpc/libTeeBISQL.so --fpc
+sh build/BuildFPC.sh ../BI
+python3 tests/check.py build/linux64-fpc/libTeeBISQL.so --fpc
 ```
 
 The shared library exposes the same C API and needs no Lazarus, LCL or
@@ -23,9 +23,9 @@ has BI and TeeBI-SQL as sibling checkouts. The build reads the engine sources
 directly from the TeeBI checkout. Version 0.2.0 uses [TeeBI 43e158a](https://github.com/Steema/TeeBI/commit/43e158a865df690cd641b62fd142471d7a22bedd).
 
 ```powershell
-.\Build.ps1 -TeeBI C:\GitHub\BI
-.\CrossBuild.ps1 -TeeBI C:\GitHub\BI
-python check.py
+.\build\Build.ps1 -TeeBI C:\GitHub\BI
+.\build\CrossBuild.ps1 -TeeBI C:\GitHub\BI
+python tests/check.py
 ```
 
 Build.ps1 builds Win32 and Win64. CrossBuild.ps1 builds Linux x64, macOS
@@ -42,7 +42,7 @@ framework packaging and signing for iOS remain unverified.
 
 Use [TeeBI 3ef70b0](https://github.com/Steema/TeeBI/commit/3ef70b0).
 Delphi Win64 and Linux x64 passed the library and file-source tests.
-The Linux FPC build passed `check.py --fpc` with its library path.
+The Linux FPC build passed `tests/check.py --fpc` with its library path.
 The headless build excludes PDF, XLSX, HTML and GeoJSON.
 Delphi HTTP access on Linux needs libcurl.so. Debian 13 tests used
 libcurl4-openssl-dev. Local file queries do not require libcurl.
@@ -51,9 +51,9 @@ The macOS binaries are unsigned.
 
 ## v0.4.0 binary preview
 
-Use the engine revision above for every target. Run python check.py and
-python test_sources.py on the host. The latter uses a loopback HTTP server
-and temporary CSV and ZIP fixtures. Run SourceChecks.dpr and the native
+Use the engine revision above for every target. Run python tests/check.py and
+python tests/test_sources.py on the host. The latter uses a loopback HTTP server
+and temporary CSV and ZIP fixtures. Run tests/SourceChecks.dpr and the native
 QuerySources demo as described in [file sources](files.md). Windows x64
 and Linux x64 passed the library checks. Delphi Win32, Win64 and FPC Win64
 passed native parser checks. macOS and Android were cross-compiled only.
@@ -62,7 +62,7 @@ and HTTPS support requires the platform TLS runtime.
 
 ## v0.3.0 binary preview
 
-Windows x64 and both Linux x64 builds passed check.py. Use linux-x64 for
+Windows x64 and both Linux x64 builds passed tests/check.py. Use linux-x64 for
 Delphi or linux-x64-fpc for Free Pascal. Android ARM64 ran on Android 17.
 Call teebi_android_init before teebi_open as shown in the [FireMonkey demo](../examples/FireMonkey/).
 The Android library needs a Java VM and application context. A standalone
@@ -80,8 +80,8 @@ C exports only. They have not been tested on devices. macOS binaries have
 not been signed with a Developer ID or notarized.
 
 From an extracted archive on Windows, Linux or macOS, pass the library path
-to Python, for example `python3 check.py ./libTeeBISQL.so`. Keep the examples
-directory next to check.py. On Android use the library under the matching
+to Python, for example `python3 tests/check.py ./libTeeBISQL.so`. Keep the examples
+directory at the repository root. On Android use the library under the matching
 ABI directory in your app's jniLibs folder.
 
 The wrapper and the TeeBI engine each carry their own MIT license.

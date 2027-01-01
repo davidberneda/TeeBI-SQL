@@ -2,7 +2,7 @@
 
 Query files with SQL inside your application. One shared library, no database server. [See input and output formats](docs/files.md).
 
-[Live demo](https://berneda.com/teebi-sql/) · [Benchmarks](BENCHMARKS.md) · [Package examples](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
+[Live demo](https://berneda.com/teebi-sql/) · [Benchmarks](benchmarks/BENCHMARKS.md) · [Package examples](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [Conformity and Benchmarks](https://github.com/Steema/TeeBI/blob/master/SQL.md) · [MIT license](LICENSE)
 
 ## New in [v0.5.0 preview](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.5.0)
 

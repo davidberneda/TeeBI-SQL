@@ -85,7 +85,7 @@ jobs:
           if ($log) { Get-Content $log.FullName -Tail 35 | Where-Object { $_ -notmatch "https?:|[Tt]oken|[Aa]uthorization" } }
           if (Test-Path "$env:RUNNER_TEMP\teebi-inno.log") { Get-Content "$env:RUNNER_TEMP\teebi-inno.log" -Tail 20 }
       - name: Run SQL queries against the installed library
-        run: python check.py "$env:LOCALAPPDATA\Programs\TeeBI-SQL\TeeBISQL.dll"
+        run: python tests/check.py "$env:LOCALAPPDATA\Programs\TeeBI-SQL\TeeBISQL.dll"
       - name: Uninstall by Inno Setup product code
         timeout-minutes: 2
         run: winget uninstall --product-code Steema.TeeBI-SQL_is1 --silent --disable-interactivity --accept-source-agreements

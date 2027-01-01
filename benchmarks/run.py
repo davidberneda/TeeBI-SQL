@@ -26,7 +26,7 @@ def measure(name):
     start = time.perf_counter
     t = start()
     if name == "TeeBI-SQL":
-        sys.path.insert(0, str(ROOT))
+        sys.path.insert(0, str(ROOT / "tests"))
         import check
         db = check.open_db()
         assert db
