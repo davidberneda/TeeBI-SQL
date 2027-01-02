@@ -159,6 +159,20 @@ if __name__ == "__main__":
     db = open_db()
     try:
         os.chdir(examples)
+        assert run(db, "SELECT 1") == [{"columns": ["1"], "rows": [[1]]}]
+        assert run(db, "SELECT 0, 1.25, true, NULL")[0]["rows"] == [[0, 1.25, True, None]]
+        assert run(db, "SELECT 2147483647,2147483648,-2147483649")[0]["rows"] == [
+            [2147483647, 2147483648, -2147483649]]
+        assert run(db, "SELECT 1 AS n WHERE 1=0")[0]["rows"] == []
+        assert run(db, "SELECT 1 AS n FROM 'sales.csv'")[0]["rows"] == [[1]] * 3
+        version = bind("version", text)().decode("ascii")
+        assert version and version[0].isdigit(), version
+        assert run(db, "SELECT version()") == [{"columns": ["version()"], "rows": [[version]]}]
+        assert run(db, "SELECT VERSION() AS engine, 'version()' AS literal") == [
+            {"columns": ["engine", "literal"], "rows": [[version, "version()"]]}]
+        assert run(db, "SELECT version() AS engine FROM 'sales.csv'")[0]["rows"] == [[version]] * 3
+        assert not query(db, b"SELECT version(1)")
+        assert b"no arguments" in error(db)
         if not fpc:
             assert run(db, "select City,Amount from 'sales.pdf' order by City")[0]["rows"] == [
                 ["Paris", 10], ["Rome", 21]]

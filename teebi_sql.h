@@ -18,6 +18,8 @@ int TEEBI_CALL teebi_android_init(void *vm, void *context);
 #endif
 
 /* All strings are NUL-terminated UTF-8. Use one call at a time. */
+/* Static version string, valid while the library is loaded. Do not free. */
+const char *TEEBI_CALL teebi_version(void);
 teebi_db *TEEBI_CALL teebi_open(void);
 void TEEBI_CALL teebi_close(teebi_db *db);
 

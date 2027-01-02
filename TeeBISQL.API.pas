@@ -21,6 +21,7 @@ function teebi_list_column(Sink:Pointer; Name:PAnsiChar):Integer; cdecl;
 procedure teebi_source_error(Sink:Pointer; Message:PAnsiChar); cdecl;
 function teebi_column(Sink:Pointer; Name:PAnsiChar; Kind,Count:Integer;
                       Values,Missing:Pointer):Integer; cdecl;
+function teebi_version:PAnsiChar; cdecl;
 function teebi_open:TSession; cdecl;
 function teebi_import(DB:TSession; Name,Path:PAnsiChar):Integer; cdecl;
 function teebi_query_format(DB:TSession; SQL,FormatName:PAnsiChar):PAnsiChar; cdecl;
@@ -31,6 +32,54 @@ procedure teebi_free(P:Pointer); cdecl;
 procedure teebi_close(DB:TSession); cdecl;
 
 implementation
+
+uses BI.Expression, BI.Expressions;
+
+const EngineVersion = '0.7.0-dev';
+
+function teebi_version:PAnsiChar; cdecl;
+begin
+  Result:=EngineVersion;
+end;
+
+type
+  TVersionExpression=class(TParameterExpression)
+  protected
+    function ResultClass:TExpressionClass; override;
+    procedure SetExpression(const Value:TExpression); override;
+  public
+    class function FromString(const S:String):TParameterExpression; override;
+    function ToString:String; override;
+    function Value:TData; override;
+  end;
+
+class function TVersionExpression.FromString(const S:String):TParameterExpression;
+begin
+  if SameText(S,'version') then Result:=TVersionExpression.Create
+  else Result:=nil;
+end;
+
+procedure TVersionExpression.SetExpression(const Value:TExpression);
+begin
+  inherited;
+  if (FParams=nil) or (FParams.Count<>0) then
+    raise ESQLParser.Create('version() takes no arguments');
+end;
+
+function TVersionExpression.ResultClass:TExpressionClass;
+begin
+  Result:=TTextExpression;
+end;
+
+function TVersionExpression.ToString:String;
+begin
+  Result:='version()';
+end;
+
+function TVersionExpression.Value:TData;
+begin
+  Result:=EngineVersion;
+end;
 
 procedure TSession.Fail(const E:Exception);
 begin
@@ -207,4 +256,8 @@ begin
   DB.Free;
 end;
 
+initialization
+  TParameterExpression.Registered.Add(TVersionExpression);
+finalization
+  TParameterExpression.Registered.Remove(TVersionExpression);
 end.

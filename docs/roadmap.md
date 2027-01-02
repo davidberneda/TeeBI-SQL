@@ -5,10 +5,10 @@
 ## v0.7 in development
 
 - **Query application data.** [The prototype](../examples/bindings/) resolves `@variables` in FROM and JOIN using explicit bindings or an optional Pascal context. Measure conversion separately from SQL execution.
+- **Identify the loaded engine.** SQL `SELECT version()` and the C API `teebi_version()` return the same version string without opening a file.
 
 ## v0.7 proposals
 
-- **Identify the loaded engine.** Expose the native version through `teebi_version()` and `SELECT teebi_version()`. Generate both from the same version metadata and test them against the packaged library.
 - **Read fewer files.** Use predicates such as `WHERE _filename = 'sales.csv'` before opening files when the result and schema will stay the same.
 - **Read fewer archive entries.** Extract only matching ZIP members. Measure bytes read and peak memory as well as query time.
 
