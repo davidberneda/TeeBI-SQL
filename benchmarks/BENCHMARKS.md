@@ -1,27 +1,29 @@
 # One million sales rows
 
-See the [Windows comparison against v0.5.0](WINDOWS-COMPARISON.md) for DuckDB, SQLite and paired Delphi and FPC runs. The [subsequent selection benchmarks](SELECT.md) cover TOP, DISTINCT, AND and LIKE.
+On Windows x64, the published TeeBI-SQL v0.6.0 preview had the lowest median
+for the grouped JOIN. Polars had the lowest medians for CSV loading, grouping
+and filtering. These results describe this dataset and include Python overhead.
 
-The grouped JOIN took **41.27 ms** in the v0.3.0 Win64 preview. The
-[previous v0.2.0 run](https://github.com/davidberneda/TeeBI-SQL/blob/a0bf623/BENCHMARKS.md)
-measured 549.71 ms. These are separate runs. For a paired comparison see
-[the JOIN experiment](https://berneda.com/teebi-sql/articles/join-performance.html).
-The grouped SUM optimization does not apply to a JOIN with WHERE.
+See the [earlier v0.3.0 results](https://github.com/davidberneda/TeeBI-SQL/blob/c00ae6e/benchmarks/BENCHMARKS.md)
+for historical context. The runs were separate, so differences cannot be attributed
+to engine changes alone. See the [paired Windows comparison](WINDOWS-COMPARISON.md)
+and [selection benchmarks](SELECT.md) for controlled comparisons with v0.5.0.
 
 Median elapsed time in milliseconds, peak working set in MiB. Lower is better.
 
 | Engine | Init | CSV | Group | Filter | Join | Peak |
 |---|---:|---:|---:|---:|---:|---:|
-| TeeBI-SQL 0.3.0 | 61.34 | 398.30 | 132.47 | 20.81 | 41.27 | 88.77 |
-| DuckDB 2.0.1 | 365.35 | 476.20 | 21.63 | 3.87 | 24.36 | 94.00 |
-| SQLite 3.50.4 | 11.36 | 2795.33 | 856.90 | 63.33 | 1112.55 | 40.73 |
-| Polars 2.2.0 | 826.52 | 42.12 | 8.08 | 1.08 | 24.18 | 262.64 |
-| pandas 3.1.2 | 1236.08 | 129.59 | 158.53 | 4.82 | 357.08 | 134.87 |
+| TeeBI-SQL 0.6.0 | 22.30 | 127.62 | 15.36 | 2.58 | 10.16 | 91.74 |
+| DuckDB 2.0.1 | 120.27 | 98.53 | 11.30 | 1.98 | 14.32 | 99.47 |
+| SQLite 3.50.4 | 2.98 | 660.79 | 259.66 | 22.23 | 343.99 | 42.76 |
+| Polars 2.2.0 | 265.46 | 16.01 | 3.92 | 0.63 | 13.05 | 252.93 |
+| pandas 3.1.2 | 448.96 | 46.14 | 48.75 | 1.53 | 106.29 | 135.96 |
 
 ## Reproduce
 
-Use Windows x64, CPython 3.14.7 and the [v0.3.0 release](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.3.0).
-Place TeeBISQL.dll in `build/Win64`. From the repository root run
+Use Windows x64, CPython 3.14.7 and the [v0.6.0 release](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0).
+Extract `TeeBISQL.dll` from `TeeBI-SQL-0.6.0-windows-x64.zip` into `build/Win64`.
+The runner checks its SHA-256 before generating data. From the repository root run
 
 ```powershell
 python -m venv build/bench-env
@@ -30,7 +32,7 @@ build/bench-env/Scripts/python.exe benchmarks/run.py
 ```
 
 The [runner](run.py) replaces build/orders.csv, build/zones.csv and
-[results.json](results.json). The original run used Windows 11 build
+[results.json](results.json). This run used Windows 11 build
 26300, Intel family 6 model 186, 20 logical processors, default thread counts.
 The 7,893,095-byte CSV contains 20 regions and integer amounts from 1 to 1000
 (seed 130). All 15 runs matched independent Python totals.
@@ -46,17 +48,14 @@ The 7,893,095-byte CSV contains 20 regions and integer amounts from 1 to 1000
   to warm up and seven times for timing. The table shows medians across processes
   of each query median. Peak includes Python, imports and all operations.
   These numbers describe one workload and include wrapper overhead.
-- The Win64 TeeBI-SQL DLL is 5,092,864 bytes. For context the DuckDB and Polars
-  native Python extensions were 45,141,504 and 163,447,808 bytes. These are
-  individual files with different features and dependencies. SQLite ships with
-  Python here and pandas distributes its code across multiple extensions.
+- The published Win64 DLL is 5,898,240 bytes.
 
 ## Loading the same restaurant records in two formats
 
 The [TeeBI sample collection](https://github.com/Steema/TeeBI/tree/master/sampledata)
 includes 25,359 New York restaurant records. TeeBI-SQL loaded the native pair
-`Restaurants.bi` and `Restaurants.databi` in **37.56 ms** versus **679.90 ms**
-for JSON, about **18.1x faster** on the same Windows machine.
+`Restaurants.bi` and `Restaurants.databi` in **18.73 ms** versus **377.41 ms**
+for JSON, about **20.2x faster** on the same Windows machine.
 
 Run `python benchmarks/restaurants.py ../BI/sampledata` with a checkout of
 [the sample files](https://github.com/Steema/TeeBI/tree/e7addbb0e603b29a5508cbfd18b7a473eb57a360/sampledata).
@@ -68,8 +67,8 @@ labels, including Missing. Nested fields were not compared.
 
 | Format | Seven loads in ms |
 |---|---|
-| JSON | 703.18, 721.67, 601.18, 720.78, 679.90, 645.06, 595.15 |
-| Native pair | 37.93, 34.89, 30.28, 37.56, 40.69, 39.57, 27.40 |
+| JSON | 368.37, 385.43, 375.41, 377.41, 391.02, 376.89, 388.68 |
+| Native pair | 18.49, 18.49, 19.27, 18.73, 19.07, 18.63, 19.00 |
 
 ## SQL syntax comparison on the development build
 

@@ -1,4 +1,4 @@
-"""Run from the repository root with the v0.3.0 library in build/Win64."""
+"""Run with the published v0.6.0 Windows x64 DLL in build/Win64."""
 import csv
 import json
 import os
@@ -30,7 +30,7 @@ def measure(name):
         import check
         db = check.open_db()
         assert db
-        version = "0.3.0"
+        version = "0.6.0"
         ready = start()
         if check.load(db, b"orders", os.fsencode(DATA)):
             raise ValueError(check.error(db))
@@ -142,6 +142,11 @@ def generate():
 
 
 def main():
+    import hashlib
+    dll = ROOT / "build/Win64/TeeBISQL.dll"
+    digest = hashlib.sha256(dll.read_bytes()).hexdigest()
+    if digest != "3c90a4ae70ab1785ea0d43d9e49c013c7f7973837b95b7b555eaab2e8baf3277":
+        raise ValueError("Expected the published v0.6.0 Windows x64 DLL")
     totals, filtered, joined = generate()
     records = []
     for trial in range(3):
@@ -153,7 +158,7 @@ def main():
                 raise ValueError((name, record))
             records.append(record)
             print(record, flush=True)
-    report = dict(python=platform.python_version(), system=platform.platform(),
+    report = dict(dll_sha256=digest, python=platform.python_version(), system=platform.platform(),
                   cpu=platform.processor(), cores=os.cpu_count(), bytes=DATA.stat().st_size, runs=records)
     Path(__file__).with_name("results.json").write_text(json.dumps(report, indent=2)+"\n")
 

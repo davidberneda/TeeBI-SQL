@@ -23,12 +23,15 @@ function select(kind) {
   run();
 }
 function snippet() {
-  const q = JSON.stringify(sql.value);
+  const q = sql.value.replaceAll('\\', '\\\\');
+  const python = '"""' + q.replaceAll('"', '\\"') + '"""';
+  const node = '`' + q.replaceAll('`', '\\`').replaceAll('${', '\\${') + '`';
+  const csharp = '@"' + sql.value.replaceAll('"', '""') + '"';
   const pascal = sql.value.split(/\r?\n/).map(line => "'" + line.replaceAll("'", "''") + "'").join(' + #10 +\n      ');
   get('snippet').textContent = [
-    'import teebi\n\nsql = '+q+'\nprint(teebi.query(sql)[0]["rows"])',
-    "const { query } = require('teebi-sql');\n\nconst sql = "+q+";\nconsole.log(query(sql)[0].rows);",
-    'var sql = '+q+';\nConsole.WriteLine(TeeBI.Sql.Query(sql));',
+    'import teebi\n\nsql = '+python+'\nprint(teebi.query(sql)[0]["rows"])',
+    "const { query } = require('teebi-sql');\n\nconst sql = "+node+";\nconsole.log(query(sql)[0].rows);",
+    'var sql = '+csharp+';\nConsole.WriteLine(TeeBI.Sql.Query(sql));',
     `program QueryFiles;
 {$IFDEF FPC}{$mode delphiunicode}{$ELSE}{$APPTYPE CONSOLE}{$ENDIF}
 uses TeeBISQL.Client;

@@ -5,7 +5,7 @@
 <title>TeeBI-SQL | Query CSV, JSON, Excel and XML with SQL</title>
 <meta name="description" content="Try the embedded TeeBI-SQL engine in your browser. Join CSV and JSON files, explore sample queries and compare results on one million rows.">
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js?v=sources04"></script>
+<script defer src="app.js?v=multiline01"></script>
 <header><nav><strong><i></i>TeeBI-SQL</strong><a href="articles/">Articles</a><a href="#speed">Benchmarks</a><a href="https://github.com/davidberneda/TeeBI-SQL">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
@@ -56,16 +56,16 @@
 <p><a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples/Pascal">Delphi / Free Pascal demo</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/Pascal/TeeBISQL.Client.pas">TTeeBISQL class</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.6.0/TeeBI-SQL-0.6.0-Pascal-demo.zip">Download source and sample CSV ↓</a>. Add the <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0">native library</a> for your platform. For Excel files, choose the Delphi build.</p>
 <a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples">More languages and examples ↗</a></section>
 <section id="speed"><small>BENCHMARKS</small><h2>One million rows</h2>
-<p>TeeBI-SQL v0.3.0 preview. Median times in milliseconds on Windows x64. Queries run in memory after loading the CSV. Lower is faster.</p>
+<p>TeeBI-SQL v0.6.0 preview. Median times in milliseconds on Windows x64. Queries run in memory after loading the CSV. Lower is faster. Polars and pandas use equivalent dataframe operations.</p>
 <div class="scroll"><table>
 <thead><tr><th>Engine<th>CSV load<th>Group<th>Filter<th>Join</thead>
 <tbody>
-<tr class="tee"><td>TeeBI-SQL<td>398.30<td>132.47<td>20.81<td>41.27
-<tr><td>DuckDB<td>476.20<td>21.63<td>3.87<td>24.36
-<tr><td>SQLite<td>2795.33<td>856.90<td>63.33<td>1112.55
-<tr><td>Polars<td>42.12<td>8.08<td>1.08<td>24.18
-<tr><td>pandas<td>129.59<td>158.53<td>4.82<td>357.08
-</tbody></table></div><p>On a separate <a href="https://github.com/Steema/TeeBI/tree/master/sampledata">TeeBI sample</a> of 25,359 NYC restaurants, the native .bi + .databi files loaded in 37.56 ms versus 679.90 ms for JSON. Both produced the same counts by borough.</p>
+<tr class="tee"><td>TeeBI-SQL<td>127.62<td>15.36<td>2.58<td>10.16
+<tr><td>DuckDB<td>98.53<td>11.30<td>1.98<td>14.32
+<tr><td>SQLite<td>660.79<td>259.66<td>22.23<td>343.99
+<tr><td>Polars<td>16.01<td>3.92<td>0.63<td>13.05
+<tr><td>pandas<td>46.14<td>48.75<td>1.53<td>106.29
+</tbody></table></div><p>On a separate <a href="https://github.com/Steema/TeeBI/tree/master/sampledata">TeeBI sample</a> of 25,359 NYC restaurants, the native .bi + .databi files loaded in 18.73 ms versus 377.41 ms for JSON. Both produced the same counts by borough.</p>
 <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/benchmarks/BENCHMARKS.md">Method, memory use and raw results ↗</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/benchmarks/compilers.md">Delphi vs Free Pascal on Linux ↗</a></section>
 <footer>TeeBI-SQL &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; © 2026 Steema Software</footer>
 </main></html>
