@@ -9,10 +9,10 @@
 <header><nav><strong><i></i>TeeBI-SQL</strong><a href="articles/">Articles</a><a href="#speed">Benchmarks</a><a href="https://github.com/davidberneda/TeeBI-SQL">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
-<small>EMBEDDED SQL &nbsp; / &nbsp; v0.5.0 PREVIEW</small>
+<small>EMBEDDED SQL &nbsp; / &nbsp; v0.6.0 PREVIEW</small>
 <h1>Query files with SQL.</h1>
 <p>Combine CSV files, query a ZIP archive or load a table from a URL. Embed one native library in your application and run queries without a database server.</p>
-<a class="cta" href="apt/teebi-sql_0.5.0~rc1-1_amd64.deb" download>Download Linux .deb (amd64) ↓</a>
+<a class="cta" href="apt/teebi-sql_0.6.0~rc1-1_amd64.deb" download>Download Linux .deb (amd64) ↓</a>
 <a href="https://github.com/davidberneda/TeeBI-SQL/releases">All platforms</a> &nbsp;
 <a href="#code">See code examples</a>
 </section>
@@ -25,7 +25,8 @@
 </div><div class="result"><strong id="status" role="status">Results</strong><table id="output"></table></div></div>
 <div class="hint">Edit the number after >= (0–999). The server runs only these templates.<div id="files"></div></div>
 </section>
-<section id="sources"><small>NEW IN 0.5.0</small><h2>Pivot sales and query more file formats</h2>
+<section id="sources"><small>NEW IN 0.6.0</small><h2>Faster counts, grouping and joins</h2>
+<p>Version 0.6 also improves top-N queries and fixes SQL operator precedence and large CSV integers. <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/benchmarks/LINUX-PATHS.md">See the measurements</a>.</p>
 <p>Use <code>GROUP BY Month, Year COLUMNS</code> to compare years side by side. The native library also reads PDF text tables, GZIP and TAR archives, Excel worksheets and HTML tables.</p>
 <p>Choose <strong>Multiple CSVs</strong> above to total orders.csv and sales.csv separately. Change the minimum amount to see which rows contribute to each file’s total.</p>
 <div class="scroll"><table aria-label="Local source examples"><tbody>
@@ -38,21 +39,21 @@
 <tr><td>Download a table</td><td><code>FROM 'https://example.org/orders.csv'</code></td></tr>
 </tbody></table></div>
 <p>Run these examples in your own application with trusted sources. The playground only runs fixed queries on bundled samples. It never accepts a path, URL or SQL from your browser.</p>
-<a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/docs/files.md">Source guide ↗</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.5.0">Release notes and downloads ↗</a></section>
+<a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/docs/files.md">Source guide ↗</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0">Release notes and downloads ↗</a></section>
 <section id="code"><small>DEVELOPER QUICKSTART</small><h2>Run it in your app</h2>
-<p>For v0.5.0 use the release downloads. Registry versions may lag. Python, Node.js and .NET previews include the native engine for Windows x64 and Linux x64. Choose your runtime and run its command in your project directory.</p>
+<p>For v0.6.0 use the release downloads. Registry versions may lag. Python, Node.js and .NET previews include the native engine for Windows x64 and Linux x64. Choose your runtime and run its command in your project directory.</p>
 <div class="scroll"><table aria-label="Install TeeBI-SQL"><tbody>
 <tr><td><a href="https://pypi.org/project/teebi-sql/">Python 3.9+</a></td><td><code>python -m pip install --pre teebi-sql</code></td></tr>
 <tr><td><a href="https://www.npmjs.com/package/teebi-sql">Node.js 20+</a></td><td><code>npm install teebi-sql@next</code></td></tr>
 <tr><td><a href="https://www.nuget.org/packages/TeeBI.Sql/">.NET 8+</a></td><td><code>dotnet add package TeeBI.Sql --prerelease</code></td></tr>
 <tr><td><a href="https://github.com/davidberneda/homebrew-teebi">Homebrew</a> · macOS or Linux x64</td><td><code>brew install davidberneda/teebi/teebi-sql</code></td></tr>
-<tr><td>Windows x64</td><td><a href="https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.5.0/TeeBI-SQL-0.5.0-windows-x64.zip">Download the native ZIP</a></td></tr>
-<tr><td>Debian / Ubuntu amd64</td><td><a href="apt/teebi-sql_0.5.0~rc1-1_amd64.deb" download>Download .deb</a> · <a href="apt/">Install guide</a></td></tr>
+<tr><td>Windows x64</td><td><a href="https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.6.0/TeeBI-SQL-0.6.0-windows-x64.zip">Download the native ZIP</a></td></tr>
+<tr><td>Debian / Ubuntu amd64</td><td><a href="apt/teebi-sql_0.6.0~rc1-1_amd64.deb" download>Download .deb</a> · <a href="apt/">Install guide</a></td></tr>
 </tbody></table></div>
 <p>Save the sample files in your working directory and choose a language for the query above. <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/packages/README.md">Package examples</a></p>
 <select aria-label="Programming language" id="lang"><option>Python</option><option>Node.js</option><option>C#</option><option>Delphi / Free Pascal</option></select>
 <pre id="snippet"></pre>
-<p><a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples/Pascal">Delphi / Free Pascal demo</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/Pascal/TeeBISQL.Client.pas">TTeeBISQL class</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.5.0/TeeBI-SQL-0.5.0-Pascal-demo.zip">Download source and sample CSV ↓</a>. Add the <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.5.0">native library</a> for your platform. For Excel files, choose the Delphi build.</p>
+<p><a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples/Pascal">Delphi / Free Pascal demo</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/blob/main/examples/Pascal/TeeBISQL.Client.pas">TTeeBISQL class</a> · <a href="https://github.com/davidberneda/TeeBI-SQL/releases/download/v0.6.0/TeeBI-SQL-0.6.0-Pascal-demo.zip">Download source and sample CSV ↓</a>. Add the <a href="https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0">native library</a> for your platform. For Excel files, choose the Delphi build.</p>
 <a href="https://github.com/davidberneda/TeeBI-SQL/tree/main/examples">More languages and examples ↗</a></section>
 <section id="speed"><small>BENCHMARKS</small><h2>One million rows</h2>
 <p>TeeBI-SQL v0.3.0 preview. Median times in milliseconds on Windows x64. Queries run in memory after loading the CSV. Lower is faster.</p>

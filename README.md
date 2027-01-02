@@ -49,8 +49,8 @@ GROUP BY SalesMonth, SalesYear COLUMNS;
 
 Run the file queries from [examples/](examples/README.md) with trusted files and SQL.
 
-### What's new in v0.6.0 preview
+### What's new in [v0.6.0 preview](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0)
 
 Compared with v0.5, v0.6 speeds up counts, grouping, joins and top-N queries. It also fixes SQL operator precedence and preserves large integers when reading CSV files.
 
-[API](docs/api.md) · [Build](docs/build.md) · [Benchmarks](benchmarks/BENCHMARKS.md) · [MIT license](LICENSE)
+[API](docs/api.md) · [Build](docs/build.md) · [Benchmarks](benchmarks/BENCHMARKS.md) · [v0.7 roadmap](docs/roadmap.md) · [MIT license](LICENSE)

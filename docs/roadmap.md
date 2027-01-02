@@ -1,9 +1,17 @@
-# Ideas for future releases
+# TeeBI-SQL roadmap
 
-These file source ideas are not part of v0.6.
+[v0.6.0 preview](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0) improved query performance and fixed SQL operator precedence and large CSV integers.
 
-- [ ] Read tables from text database dumps without running a database engine.
-- [ ] Query nested containers such as `FROM 'backup.zip/report.xlsx/January'`.
-- [ ] Cache data across queries and invalidate it when the source changes.
-- [ ] Extract only matching ZIP entries.
-- [ ] Apply metadata filters such as `_filename` before importing files.
+## v0.7 proposals
+
+- **Identify the loaded engine.** Expose the native version through `teebi_version()` and `SELECT teebi_version()`. Generate both from the same version metadata and test them against the packaged library.
+- **Read fewer files.** Use predicates such as `WHERE _filename = 'sales.csv'` before opening files when the result and schema will stay the same.
+- **Read fewer archive entries.** Extract only matching ZIP members. Measure bytes read and peak memory as well as query time.
+
+Keep Delphi XE4 and newer source compatibility. Compare Delphi and Free Pascal on Windows and Linux with assertions disabled and timed blocks of at least three seconds.
+
+## Later ideas
+
+- Reuse data within a session and invalidate it when the source changes.
+- Query nested containers such as `FROM 'backup.zip/report.xlsx/January'`.
+- Read tables from text database dumps without running a database engine.
