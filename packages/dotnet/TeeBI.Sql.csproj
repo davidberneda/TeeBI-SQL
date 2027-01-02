@@ -4,11 +4,12 @@
     <PackageId>TeeBI.Sql</PackageId>
     <Version>0.6.0-preview.1</Version>
     <Authors>Steema Software</Authors>
-    <Description>Run embedded SQL over CSV, Excel, JSON and XML files.</Description>
+    <Description>Query CSV, Excel, JSON and XML files in memory with SQL. Join files, group totals and pivot data without a database server.</Description>
+    <PackageProjectUrl>https://berneda.com/teebi-sql/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/davidberneda/TeeBI-SQL</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>sql;csv;xlsx;json;embedded;analytics</PackageTags>
+    <PackageTags>sql;csv;xlsx;excel;json;xml;in-memory;pivot;embedded;analytics</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <None Include="runtimes/**/*" Pack="true" PackagePath="runtimes/" />

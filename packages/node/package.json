@@ -1,10 +1,11 @@
 {
   "name": "teebi-sql",
   "version": "0.6.0-preview.1",
-  "description": "Embedded SQL queries over CSV, Excel, JSON, XML and other local files",
+  "description": "Query CSV, Excel, JSON and XML files in memory with SQL. Join files, group totals and pivot data without a database server.",
   "license": "MIT",
   "repository": "github:davidberneda/TeeBI-SQL",
-  "keywords": ["sql", "csv", "xlsx", "json", "embedded", "analytics"],
+  "homepage": "https://berneda.com/teebi-sql/",
+  "keywords": ["sql", "csv", "xlsx", "excel", "json", "xml", "in-memory", "pivot", "embedded", "analytics"],
   "main": "index.cjs",
   "os": ["win32", "linux"],
   "cpu": ["x64"],

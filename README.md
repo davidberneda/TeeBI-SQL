@@ -6,6 +6,8 @@ Query CSV, JSON, Excel and other files with SQL inside your app. TeeBI-SQL runs 
 
 [Try it online](https://berneda.com/teebi-sql/) · [Install](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [File formats](docs/files.md)
 
+**Packages** · [npm](https://www.npmjs.com/package/teebi-sql) · [NuGet](https://www.nuget.org/packages/TeeBI.Sql/) · [PyPI](https://pypi.org/project/teebi-sql/) · [Homebrew](https://github.com/davidberneda/homebrew-teebi) · [Debian / Ubuntu](https://berneda.com/teebi-sql/apt/)
+
 ### Sum sales by country
 
 ```sql
