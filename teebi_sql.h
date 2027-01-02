@@ -37,6 +37,20 @@ int TEEBI_CALL teebi_column(void *sink, const char *name, int kind, int count,
 int TEEBI_CALL teebi_list_column(void *sink, const char *name);
 void TEEBI_CALL teebi_source_error(void *sink, const char *message);
 
+/* Session-local scalar @functions. During preparation the resolver receives
+   the name without @ and calls teebi_define_function once per call site.
+   Kinds use enum teebi_kind. The signature is copied. Keep the callback and
+   context alive until the query completes. No re-entry on the same session.
+   Arguments are borrowed pointers to int64, double, UTF-8 bytes, uint8 or
+   date double. SQL NULL skips the callback and propagates NULL. Return once
+   with teebi_function_result. A null data pointer means SQL NULL. A non-null
+   UTF-8 error aborts the statement. All returned data is copied immediately. */
+typedef void (TEEBI_CALL *teebi_scalar)(void *context, const void *const *args, void *sink);
+void TEEBI_CALL teebi_set_function_resolver(teebi_db *db, teebi_resolver fn, void *user);
+int TEEBI_CALL teebi_define_function(void *sink, int count, const int *types,
+                                     int result_kind, teebi_scalar fn, void *context);
+void TEEBI_CALL teebi_function_result(void *sink, const void *data, const char *error);
+
 /* Return 0 on success and -1 on failure. */
 int TEEBI_CALL teebi_import(teebi_db *db, const char *name, const char *path);
 int TEEBI_CALL teebi_export(teebi_db *db, const char *sql, const char *path);

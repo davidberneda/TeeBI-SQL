@@ -76,6 +76,57 @@ of selection. An empty list matches nothing. A missing value follows the same
 NULL rules as a literal list. C callbacks can use `teebi_list_column` to designate
 the value column. Use quotes for literal strings such as `'@Parametre'`.
 
+## Scalar functions (v0.8 prototype, Delphi and FPC)
+
+[SQLFunctions.dpr](SQLFunctions.dpr) uses both a method on the application
+context and a standalone function. Compile it like Sales.dpr with the current
+client and matching library. It returns 12 and 24 for prices 10 and 20.
+
+```sql
+SELECT Value, @WithTax(Value) AS Total
+FROM @Prices
+WHERE @Eligible(Value, @Minimum)
+```
+
+A context passed to `TTeeBISQL.Create(Self)` can implement `ISQLFunctions`.
+The client calls its `RegisterSQL` once during construction. Only methods
+registered by the application are callable from SQL.
+
+```pascal
+procedure TShop.RegisterSQL(SQL: TTeeBISQL);
+begin
+  SQL.Bind('WithTax', [sqlDouble], sqlDouble, WithTax);
+end;
+
+function TShop.WithTax(const Args: array of TSQLValue): TSQLValue;
+begin
+  Result := TSQLValue.FromDouble(Args[0].RealValue * (1 + TaxRate));
+end;
+```
+
+With or without a context, register a function or method on one session
+using `SQL.Bind('Eligible', [sqlInt64, sqlInt64], sqlBoolean, Eligible)`.
+Explicit bindings override context defaults. `SQL.UnbindFunction('Eligible')`
+removes the override. Variable names and function names are independent.
+Keep plain objects alive until their methods are unbound. The client tracks
+destruction of component owners.
+
+| Signature | Argument field | Return constructor |
+| --- | --- | --- |
+| sqlInt64 | Number | FromInt |
+| sqlDouble | RealValue | FromDouble |
+| sqlText | Text | FromText |
+| sqlBoolean | Flag | FromBoolean |
+| sqlDateTime | RealValue | FromDate |
+
+Use `[]` for zero arguments. Integers can be passed to a double parameter.
+NULL arguments produce NULL without invoking the function. Return
+`TSQLValue.Null` for a missing result. An exception aborts the statement.
+Do not recursively query, modify or free the active session in a callback.
+The callback contract uses typed values. It does not infer a native Pascal
+signature or invoke arbitrary methods by RTTI. See [Functions.dpr](../../tests/Functions.dpr)
+for nested calls, aggregates, filters and error cases.
+
 ## Other clients
 
 Python and Node accept scalar variables and arrays of scalar values or flat rows with consistent

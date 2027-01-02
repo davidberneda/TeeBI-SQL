@@ -17,13 +17,42 @@ type
     class function Read(Instance: TObject): TValue; override;
   end;
   {$ENDIF}
+  TSQLKind = (sqlNull, sqlInt64, sqlDouble, sqlText, sqlBoolean, sqlDateTime);
+  TSQLValue = record
+    Kind: TSQLKind;
+    Number: Int64;
+    RealValue: Double;
+    Text: string;
+    Flag: Boolean;
+    class function Null: TSQLValue; static;
+    class function FromInt(const V: Int64): TSQLValue; static;
+    class function FromDouble(const V: Double): TSQLValue; static;
+    class function FromText(const V: string): TSQLValue; static;
+    class function FromBoolean(const V: Boolean): TSQLValue; static;
+    class function FromDate(const V: TDateTime): TSQLValue; static;
+  end;
+
+  TSQLFunction = function(const Args: array of TSQLValue): TSQLValue;
+  TSQLMethod = function(const Args: array of TSQLValue): TSQLValue of object;
+  TTeeBISQL = class;
+  ISQLFunctions = interface
+    ['{8B617CD8-28B2-47DB-B009-8FB648903C2A}']
+    procedure RegisterSQL(SQL: TTeeBISQL);
+  end;
+
   TTeeBISQL = class(TComponent)
   private
     FDB: Pointer;
+    FFunctions, FDefaults: TStringList;
+    FBusy, FRegistering: Boolean;
+    FProvider: ISQLFunctions;
     FBindings: TStringList;
     FContext: TObject;
     procedure BindValue(const Name: string; const Value: TValue
                         {$IFDEF FPC}; Reader: TListReader = nil{$ENDIF});
+    procedure AddFunction(const Name: string; const Args: array of TSQLKind;
+      ReturnKind: TSQLKind; Func: TSQLFunction; Method: TSQLMethod);
+    procedure CheckIdle;
     procedure Check(Success: Boolean);
   protected
     procedure Notification(AComponent: TComponent; Operation: TOperation); override;
@@ -34,6 +63,11 @@ type
     {$IFDEF FPC}
     procedure BindList<T>(const Name: string; Items: TList<T>);
     {$ENDIF}
+    procedure Bind(const Name: string; const Args: array of TSQLKind;
+      ReturnKind: TSQLKind; Func: TSQLFunction); overload;
+    procedure Bind(const Name: string; const Args: array of TSQLKind;
+      ReturnKind: TSQLKind; Method: TSQLMethod); overload;
+    procedure UnbindFunction(const Name: string);
     procedure Unbind(const Name: string);
     destructor Destroy; override;
     procedure Import(const TableName, FileName: string);
@@ -334,13 +368,228 @@ begin
   end;
 end;
 
+type
+  TScalarCallback = procedure(Context, Args, Sink: Pointer); cdecl;
+  TFunctionBinding = class
+    Signature: array of Integer;
+    Args: array of TSQLValue;
+    ReturnKind: TSQLKind;
+    Func: TSQLFunction;
+    Method: TSQLMethod;
+    Owner: TComponent;
+    Removed: Boolean;
+  end;
+
+procedure teebi_set_function_resolver(DB: Pointer; Fn: TResolve; User: Pointer); cdecl; external Lib;
+function teebi_define_function(Sink: Pointer; Count: Integer; Types: PInteger;
+  ReturnKind: Integer; Callback: TScalarCallback; Context: Pointer): Integer; cdecl; external Lib;
+procedure teebi_function_result(Sink, Data: Pointer; Error: PAnsiChar); cdecl; external Lib;
+
+class function TSQLValue.Null: TSQLValue;
+begin
+  Result := Default(TSQLValue);
+end;
+
+class function TSQLValue.FromInt(const V: Int64): TSQLValue;
+begin
+  Result := Default(TSQLValue);
+  Result.Kind := sqlInt64;
+  Result.Number := V;
+end;
+
+class function TSQLValue.FromDouble(const V: Double): TSQLValue;
+begin
+  Result := Default(TSQLValue);
+  Result.Kind := sqlDouble;
+  Result.RealValue := V;
+end;
+
+class function TSQLValue.FromText(const V: string): TSQLValue;
+begin
+  Result := Default(TSQLValue);
+  Result.Kind := sqlText;
+  Result.Text := V;
+end;
+
+class function TSQLValue.FromDate(const V: TDateTime): TSQLValue;
+begin
+  Result := Default(TSQLValue);
+  Result.Kind := sqlDateTime;
+  Result.RealValue := V;
+end;
+
+class function TSQLValue.FromBoolean(const V: Boolean): TSQLValue;
+begin
+  Result := Default(TSQLValue);
+  Result.Kind := sqlBoolean;
+  Result.Flag := V;
+end;
+
+procedure CallFunction(Context, Args, Sink: Pointer); cdecl;
+var B: TFunctionBinding;
+    I: Integer;
+    P: PPointer;
+    V: TSQLValue;
+    Bytes: UTF8String;
+    Data: Pointer;
+begin
+  try
+    B := TFunctionBinding(Context);
+    if B.Removed then raise Exception.Create('Function owner destroyed');
+    P := Args;
+    for I := 0 to High(B.Args) do
+    begin
+      case B.Args[I].Kind of
+        sqlInt64: B.Args[I].Number := PInt64(P^)^;
+        sqlDouble, sqlDateTime: B.Args[I].RealValue := PDouble(P^)^;
+        sqlBoolean: B.Args[I].Flag := PByte(P^)^ <> 0;
+        sqlText: B.Args[I].Text := UTF8ToString(PAnsiChar(P^));
+      end;
+      Inc(P);
+    end;
+    if Assigned(B.Method) then V := B.Method(B.Args)
+    else V := B.Func(B.Args);
+    if (V.Kind <> sqlNull) and (V.Kind <> B.ReturnKind) then
+      raise Exception.Create('Unexpected function result type');
+    Data := nil;
+    case V.Kind of
+      sqlInt64: Data := @V.Number;
+      sqlDouble, sqlDateTime: Data := @V.RealValue;
+      sqlBoolean: Data := @V.Flag;
+      sqlText: begin
+        Bytes := TextBytes(V.Text);
+        Data := PAnsiChar(Bytes);
+      end;
+    end;
+    teebi_function_result(Sink,Data,nil);
+  except
+    on E: Exception do teebi_function_result(Sink,nil,PAnsiChar(UTF8String(E.Message)));
+    else teebi_function_result(Sink,nil,'Callback failed');
+  end;
+end;
+
+function ResolveFunction(User: Pointer; Path: PAnsiChar; Sink: Pointer): Integer; cdecl;
+var Client: TTeeBISQL;
+    Name: string;
+    B: TFunctionBinding;
+    I: Integer;
+    Items: TStringList;
+begin
+  Result := -1;
+  try
+    Client := TTeeBISQL(User);
+    Name := UTF8ToString(Path);
+    Items := Client.FFunctions;
+    I := Items.IndexOf(Name);
+    if I < 0 then
+    begin
+      Items := Client.FDefaults;
+      I := Items.IndexOf(Name);
+    end;
+    if I < 0 then Exit;
+    B := TFunctionBinding(Items.Objects[I]);
+    if B.Removed then raise Exception.Create('Function owner destroyed');
+    Result := teebi_define_function(Sink,Length(B.Args),Pointer(B.Signature),
+      Ord(B.ReturnKind),CallFunction,B);
+  except
+    on E: Exception do teebi_function_result(Sink,nil,PAnsiChar(UTF8String(E.Message)));
+    else teebi_function_result(Sink,nil,'Function resolution failed');
+  end;
+end;
+
+procedure TTeeBISQL.CheckIdle;
+begin
+  if FBusy then raise Exception.Create('Cannot re-enter an active SQL session');
+end;
+
+procedure TTeeBISQL.AddFunction(const Name: string; const Args: array of TSQLKind;
+  ReturnKind: TSQLKind; Func: TSQLFunction; Method: TSQLMethod);
+var B: TFunctionBinding;
+    I: Integer;
+    Items: TStringList;
+begin
+  CheckIdle;
+  if (Name = '') or (Name[1] = '@') or (Pos(#0,Name) > 0) or (ReturnKind = sqlNull)
+     or not (Assigned(Func) or Assigned(Method)) then
+    raise Exception.Create('Invalid function declaration');
+  if FRegistering then Items := FDefaults else Items := FFunctions;
+  B := TFunctionBinding.Create;
+  try
+    SetLength(B.Args,Length(Args));
+    SetLength(B.Signature,Length(Args));
+    for I := 0 to High(Args) do
+    begin
+      if Args[I] = sqlNull then raise Exception.Create('Invalid argument type');
+      B.Args[I].Kind := Args[I];
+      B.Signature[I] := Ord(Args[I]);
+    end;
+    B.ReturnKind := ReturnKind;
+    B.Func := Func;
+    B.Method := Method;
+    if Assigned(Method) and (TObject(TMethod(Method).Data) is TComponent) then
+    begin
+      B.Owner := TComponent(TMethod(Method).Data);
+      B.Owner.FreeNotification(Self);
+    end;
+    I := Items.IndexOf(Name);
+    if I >= 0 then Items.Delete(I);
+    Items.AddObject(Name,B);
+  except
+    B.Free;
+    raise;
+  end;
+end;
+
+procedure TTeeBISQL.Bind(const Name: string; const Args: array of TSQLKind;
+  ReturnKind: TSQLKind; Func: TSQLFunction);
+begin
+  AddFunction(Name,Args,ReturnKind,Func,nil);
+end;
+
+procedure TTeeBISQL.Bind(const Name: string; const Args: array of TSQLKind;
+  ReturnKind: TSQLKind; Method: TSQLMethod);
+begin
+  AddFunction(Name,Args,ReturnKind,nil,Method);
+end;
+
+procedure TTeeBISQL.UnbindFunction(const Name: string);
+var I: Integer;
+begin
+  CheckIdle;
+  I := FFunctions.IndexOf(Name);
+  if I >= 0 then FFunctions.Delete(I);
+end;
+
+procedure RemoveMethods(Items: TStringList; Component: TComponent);
+var I: Integer;
+    B: TFunctionBinding;
+begin
+  if Items = nil then Exit;
+  for I := 0 to Items.Count-1 do
+  begin
+    B := TFunctionBinding(Items.Objects[I]);
+    if B.Owner = Component then
+    begin
+      B.Removed := True;
+      B.Owner := nil;
+      B.Method := nil;
+    end;
+  end;
+end;
+
 procedure TTeeBISQL.Notification(AComponent: TComponent; Operation: TOperation);
 var I: Integer;
     B: TBinding;
 begin
   inherited;
   if Operation <> opRemove then Exit;
-  if FContext = AComponent then FContext := nil;
+  RemoveMethods(FFunctions,AComponent);
+  RemoveMethods(FDefaults,AComponent);
+  if FContext = AComponent then
+  begin
+    FProvider := nil;
+    FContext := nil;
+  end;
   if FBindings <> nil then
     for I := 0 to FBindings.Count-1 do
     begin
@@ -357,6 +606,7 @@ end;
 procedure TTeeBISQL.Unbind(const Name: string);
 var I: Integer;
 begin
+  CheckIdle;
   I := FBindings.IndexOf(Name);
   if I >= 0 then FBindings.Delete(I);
 end;
@@ -391,6 +641,7 @@ procedure TTeeBISQL.BindValue(const Name: string; const Value: TValue
                               {$IFDEF FPC}; Reader: TListReader{$ENDIF});
 var B: TBinding;
 begin
+  CheckIdle;
   if (Name = '') or (Pos('.',Name) > 0) or (Name[1] = '@') then
     raise Exception.Create('Expected a root variable name');
   B := TBinding.Create;
@@ -420,12 +671,29 @@ begin
   FDB := teebi_open;
   if FDB = nil then raise Exception.Create('Cannot open TeeBI-SQL');
   teebi_set_resolver(FDB,Resolve,Self);
+  FFunctions := TStringList.Create;
+  FFunctions.OwnsObjects := True;
+  FDefaults := TStringList.Create;
+  FDefaults.OwnsObjects := True;
+  teebi_set_function_resolver(FDB,ResolveFunction,Self);
+  if (Context <> nil) and Supports(Context,ISQLFunctions,FProvider) then
+  begin
+    FRegistering := True;
+    try
+      FProvider.RegisterSQL(Self);
+    finally
+      FRegistering := False;
+    end;
+  end;
 end;
 
 destructor TTeeBISQL.Destroy;
 begin
   teebi_close(FDB);
+  FreeAndNil(FFunctions);
+  FreeAndNil(FDefaults);
   FreeAndNil(FBindings);
+  FProvider := nil;
   inherited;
 end;
 
@@ -437,24 +705,37 @@ end;
 
 procedure TTeeBISQL.Import(const TableName, FileName: string);
 begin
+  CheckIdle;
   Check(teebi_import(FDB, PAnsiChar(UTF8String(TableName)), PAnsiChar(UTF8String(FileName))) = 0);
 end;
 
 function TTeeBISQL.Query(const SQL, Format: string): string;
 var P: PAnsiChar;
 begin
-  P := teebi_query_format(FDB, PAnsiChar(UTF8String(SQL)), PAnsiChar(UTF8String(Format)));
-  Check(P <> nil);
+  CheckIdle;
+  FBusy := True;
   try
-    Result := UTF8ToString(P);
+    P := teebi_query_format(FDB, PAnsiChar(UTF8String(SQL)), PAnsiChar(UTF8String(Format)));
+    Check(P <> nil);
+    try
+      Result := UTF8ToString(P);
+    finally
+      teebi_free(P);
+    end;
   finally
-    teebi_free(P);
+    FBusy := False;
   end;
 end;
 
 procedure TTeeBISQL.ExportToFile(const SQL, FileName: string);
 begin
-  Check(teebi_export(FDB, PAnsiChar(UTF8String(SQL)), PAnsiChar(UTF8String(FileName))) = 0);
+  CheckIdle;
+  FBusy := True;
+  try
+    Check(teebi_export(FDB, PAnsiChar(UTF8String(SQL)), PAnsiChar(UTF8String(FileName))) = 0);
+  finally
+    FBusy := False;
+  end;
 end;
 
 end.

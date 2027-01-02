@@ -15,7 +15,9 @@
 
 Keep Delphi XE4 and newer source compatibility. Compare Delphi and Free Pascal on Windows and Linux with assertions disabled and timed blocks of at least three seconds.
 
-## v0.8 proposal — call application functions from SQL
+## v0.8 prototype — call application functions from SQL
+
+The [Pascal prototype](../examples/bindings/SQLFunctions.dpr) supports Delphi and FPC through `ISQLFunctions` and `Bind`. Next, investigate binding existing Pascal functions with their original signatures, without writing an `array of TSQLValue` adapter or invoking RTTI on every row.
 
 Reuse application logic in SQL expressions. For example, an invoice application
 could supply its own tax calculation and customer validation rules.
