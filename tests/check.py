@@ -212,6 +212,11 @@ if __name__ == "__main__":
                     insert into probes values ('K7',1),('unknown',2),(NULL,3),('k7',4),('K79',5)""")
         matches = run(db, "select p.pos,l.seq from probes p join labels l on p.code=l.code")
         assert matches[0]["rows"] == [[1,100],[1,7],[1,101],[4,102],[5,79]], matches
+        # Repeated keys survive table growth, including empty and non-ASCII text.
+        run(db, """insert into labels values ('',104),('Málaga',105),('Málaga',106);
+                   insert into probes values ('',6),('Málaga',7),('Malaga',8)""")
+        matches = run(db, "select p.pos,l.seq from probes p join labels l on p.code=l.code where p.pos>=6")
+        assert matches[0]["rows"] == [[6,104],[7,105],[7,106]], matches
         # Equal low 32 bits must not make distinct Int64 keys compare equal.
         run(db, """create table widekeys (k int64, seq integer);
                    insert into widekeys values (1,1),(4294967297,2),(-1,3),(1,4),(NULL,5);

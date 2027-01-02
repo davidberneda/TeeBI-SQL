@@ -6,6 +6,7 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import syntax
 
 CASES = dict(syntax.CASES, count_column="SELECT COUNT(region) FROM orders",
@@ -16,7 +17,16 @@ CASES = dict(syntax.CASES, count_column="SELECT COUNT(region) FROM orders",
 
 
 def measure(names, libraries, cases, seconds, rounds, cpu):
-    os.sched_setaffinity(0, {cpu})
+    if sys.platform == "win32":
+        import ctypes as c
+        kernel = c.WinDLL("kernel32", use_last_error=True)
+        kernel.GetCurrentProcess.restype = c.c_void_p
+        kernel.SetProcessAffinityMask.argtypes = [c.c_void_p, c.c_size_t]
+        if cpu >= c.sizeof(c.c_size_t) * 8 or not kernel.SetProcessAffinityMask(
+                kernel.GetCurrentProcess(), 1 << cpu):
+            raise RuntimeError(f"Cannot select CPU {cpu}")
+    else:
+        os.sched_setaffinity(0, {cpu})
     sessions = []
     try:
         for lib in libraries:
