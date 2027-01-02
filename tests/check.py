@@ -128,6 +128,13 @@ def check(folder):
         for expr, expected in (("Amount*2+1", 65), ("Amount*(2+1)", 93),
                                ("Amount-2-1", 22), ("Amount-(2-1)", 28)):
             assert run(db, f"select sum({expr}) from Sales")[0]["rows"] == [[expected]], expr
+        assert run(db, "select Country,min(Amount-2),max(Amount*Amount),"
+                       "avg(Amount+1),count(Amount*2) from Sales "
+                       "group by Country order by Country")[0]["rows"] == [
+                           ["UK", 8, 400, 16, 2], ["US", -1, 1, 2, 1]]
+        # One intermediate exceeds Int32. Other rows still use the prepared tree.
+        assert run(db, "select sum(Amount*200000000) from Sales")[0]["rows"] == [[6200000000]]
+        assert run(db, "select sum(Amount*1.5) from Sales")[0]["rows"] == [[46.5]]
         assert not query(other, b"select * from Sales") and error(other)
         assert not query(db, b"select * from 'missing.csv'") and error(db)
         assert run(db, "create table t (id integer, label text);") == []
@@ -189,6 +196,7 @@ if __name__ == "__main__":
                    insert into widekeys values (1,1),(4294967297,2),(-1,3),(1,4),(NULL,5);
                    create table narrowkeys (k int32, pos integer);
                    insert into narrowkeys values (1,10),(-1,20),(NULL,30),(0,40)""")
+        assert run(db, "select sum(k+1),count(k+1) from narrowkeys")[0]["rows"] == [[3,3]]
         for left, right in (("widekeys w", "narrowkeys n"), ("narrowkeys n", "widekeys w")):
             sql = f"select w.seq,n.pos from {left} join {right} on w.k=n.k order by w.seq"
             assert run(db, sql)[0]["rows"] == [[1,10],[3,20],[4,10]]
@@ -200,6 +208,12 @@ if __name__ == "__main__":
         assert matches[0]["rows"] == [[10,2],[20,1],[20,3]], matches
         assert run(db, "select k,sum(seq) from densekeys group by k order by k")[0]["rows"] == [
             [None,4],[-1,4],[1,2]]
+        run(db, """create table event_dates(id int,d date);
+                   insert into event_dates values(1,'2024-02-29'),(2,'2025-01-01'),(3,'2025-06-30')""")
+        for predicate in ("d >= '2025-01-01'", "'2025-01-01' <= d"):
+            assert run(db, f"select id from event_dates where {predicate} order by id")[0]["rows"] == [[2], [3]]
+        assert run(db, "select id from event_dates where d >= '2024-02-29' "
+                       "and d < '2025-01-01'")[0]["rows"] == [[1]]
         results = run(db, Path("combine.sql").read_text())
         assert results == [{"columns": ["Country", "total"], "rows": [["UK", 33], ["US", 1]]}]
     finally:

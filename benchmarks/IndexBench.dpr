@@ -34,6 +34,17 @@ begin
   @Close:=GetProcAddress(Lib,'teebi_close');
   DB:=Open();
   if DB=nil then raise Exception.Create('Cannot open database');
+  if ParamStr(5)='release' then
+  begin
+    Import('orders','build/orders.csv');
+    Import('zones','build/zones.csv');
+    Exit;
+  end;
+  if ParamStr(5)='expr' then
+  begin
+    Import('facts','build/measure/facts.csv');
+    Exit;
+  end;
   Import('facts',UTF8String('build/measure/'+ParamStr(5)+'facts.csv'));
   Import('dim',UTF8String('build/measure/'+ParamStr(5)+'dim.csv'));
 end;
@@ -106,7 +117,36 @@ begin
   try
     E[0].Init(ParamStr(1));
     E[1].Init(ParamStr(2));
-    if ParamCount=5 then
+    if ParamStr(5)='release' then
+    begin
+      Measure('count','SELECT COUNT(*) FROM orders');
+      Measure('sum','SELECT SUM(amount) FROM orders');
+      Measure('min_max','SELECT MIN(amount), MAX(amount) FROM orders');
+      Measure('filter','SELECT SUM(amount) AS total FROM orders WHERE amount >= 950');
+      Measure('between','SELECT COUNT(*) FROM orders WHERE amount BETWEEN 300 AND 499');
+      Measure('and','SELECT SUM(amount) FROM orders WHERE region = ''R07'' AND amount >= 500');
+      Measure('like','SELECT COUNT(*) FROM orders WHERE region LIKE ''R1%''');
+      Measure('distinct','SELECT DISTINCT region FROM orders ORDER BY region');
+      Measure('top10','SELECT amount FROM orders ORDER BY amount DESC LIMIT 10');
+      Measure('group20','SELECT region, SUM(amount) AS total FROM orders GROUP BY region ORDER BY region');
+      Measure('group1000','SELECT amount, COUNT(*) AS n FROM orders GROUP BY amount ORDER BY amount');
+      Measure('having','SELECT region, SUM(amount) AS total FROM orders GROUP BY region HAVING SUM(amount) > 25000000 ORDER BY region');
+      Measure('join_count','SELECT COUNT(*) FROM orders o JOIN zones d ON o.region = d.code');
+      Measure('join_sum','SELECT d.zone, SUM(o.amount) AS total FROM orders o JOIN zones d ON o.region = d.code GROUP BY d.zone ORDER BY d.zone');
+      Measure('join_where','SELECT d.zone, SUM(o.amount) AS total FROM orders o JOIN zones d ON o.region = d.code WHERE o.amount >= 950 GROUP BY d.zone ORDER BY d.zone');
+    end
+    else if ParamStr(5)='expr' then
+    begin
+      Measure('column','select sum(amount) from facts');
+      Measure('group','select category,sum(amount) from facts group by category order by category');
+      Measure('literal','select sum(amount*2+1) from facts');
+      Measure('filtered','select sum(amount*2+1) from facts where amount>=500');
+      Measure('columns','select sum(amount*category+1) from facts');
+      Measure('group_avg','select category,avg(amount*2+1) from facts group by category order by category');
+      Measure('multi','select min(amount+1),max(amount-1),count(amount*2) from facts');
+      Measure('float','select sum(amount*1.5) from facts');
+    end
+    else if ParamCount=5 then
     begin
       Measure('join_'+UTF8String(ParamStr(5)),'select d.zone,sum(f.amount) as total from facts f join dim d on f.labelkey=d.code group by d.zone order by d.zone');
       Measure('group_'+UTF8String(ParamStr(5)),'select labelkey,sum(amount) as total from facts group by labelkey order by labelkey');

@@ -50,3 +50,7 @@ All inputs contain one million fact rows. The short case uses 20 region codes, m
 The text slots require 8 bytes in Win32 and 16 bytes in Win64, twice the previous head-only storage. For 1,000 distinct labels this adds 8 KiB or 16 KiB for 2,048 slots. The source strings are still shared. A hash match requires full string equality. Rehashing reuses the saved hashes.
 
 The FPC 3.2.2 listings contained 22 static local-unwind call sites on Win64 and zero on Win32, both before and after. The listings include generated methods that the linker can discard. The seven PartialSum exits are alternative parser exits. The single MatchRows exit follows the fallback when partial aggregation cannot be used. No local unwind appears in the normal key lookup or aggregation loop. Counts are static sites, not runtime call counts.
+
+## Measure expressions
+
+[Expression results](expression-results.csv) compare BI 96959ad with the prepared integer evaluator and typed accumulation using the same one million facts. Append `expr` to the IndexBench command with 150 ms windows and logical CPU 4. Each DLL gets four alternating windows per query with at least one complete execution per window. Import is excluded. The CSV includes sample counts because slow queries can have only four observations. Each target compares its own before and after results byte for byte. The float query still evaluates the expression through Variant and accumulates the Double directly.
