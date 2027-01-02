@@ -1,8 +1,9 @@
 # Building TeeBI-SQL
 
+For the v0.6 preview in development, use TeeBI commit `dc9a8f6`. The v0.5.0 release used `3ef70b0`. See [the roadmap](roadmap.md) for future work.
+
 ## Linux x86-64 with Free Pascal (experimental)
 
-Build v0.5.0 against [TeeBI 3ef70b0](https://github.com/Steema/TeeBI/commit/3ef70b0).
 On Debian 13 with Free Pascal 3.2.2, run from the TeeBI-SQL checkout:
 
 ```sh

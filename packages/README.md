@@ -65,3 +65,11 @@ the repository root. The script checks the pinned SHA-256 values before
 packaging. Outputs go to `build/packages`.
 
 Maintainers can use the [distribution guide](../publish/README.md) to prepare registry releases.
+
+## Native downloads
+
+[Release archives](https://github.com/davidberneda/TeeBI-SQL/releases) include the libraries, examples and API documentation. See [builds and platforms](../docs/build.md) for compiler details.
+
+On macOS or Linux x64, install with [Homebrew](https://github.com/davidberneda/homebrew-teebi) using `brew install davidberneda/teebi/teebi-sql`.
+
+On Debian or Ubuntu amd64, see the [Debian packages and APT instructions](https://berneda.com/teebi-sql/apt/).

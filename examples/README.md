@@ -1,11 +1,37 @@
 # Run the examples
 
-## Dynamic pivots (v0.5.0 preview)
+## Dynamic pivots
 
 Run each script once in a fresh session. Both create their own sample data.
 
 - [pivot.sql](pivot.sql) puts months on rows and years across columns. January has sales in both years. February has no value for 2025.
 - [calendar-pivot.sql](calendar-pivot.sql) derives both dimensions from a date. The result includes all twelve months, even those without orders.
+
+To compare monthly sales across years, put `COLUMNS` after the year dimension.
+TeeBI discovers the years from the data. Run [pivot.sql](pivot.sql) to create the sample table and see the result.
+
+```sql
+SELECT SUM(Amount) AS Total FROM MonthlySales
+GROUP BY SalesMonth, SalesYear COLUMNS
+ORDER BY SalesMonth DESC;
+```
+
+| SalesMonth | 2024 | 2025 |
+| --- | ---: | ---: |
+| Jan | 10 | 15 |
+| Feb | 20 | NULL |
+
+With any explicit layout, unmarked dimensions default to `ROWS`. Without
+layout suffixes, TeeBI retains its automatic layout. Use `ROWS` on both
+dimensions to keep the years on rows. For a date field, use
+`GROUP BY MONTH(SoldOn) ROWS, YEAR(SoldOn) COLUMNS` for a twelve-month calendar.
+
+Scripts and the library return flat columns. Two column dimensions produce
+names such as `Jan_2025`. Multiple aggregates add a measure prefix such as
+`Total_2025` or `N_2025`. Use aliases to control those prefixes. Empty cells
+give `NULL` for SUM and zero for COUNT. A missing column key gets a `NULL` heading.
+Filters may leave empty categories in the grid. Use plain aggregates without
+`HAVING` or arithmetic on aggregate results.
 
 Run `python tests/check.py` from the repository root after building the library to verify both results.
 
