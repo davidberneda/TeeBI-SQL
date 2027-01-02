@@ -108,6 +108,11 @@ def check(folder):
     db, other = open_db(), open_db()
     assert db and other
     try:
+        numbers = folder / "wide.csv"
+        numbers.write_text("wide,promoted\n-2147483647983,42\n4294967313,1099511627776\n", encoding="ascii")
+        assert load(db, b"widecsv", str(numbers).encode()) == 0, error(db)
+        assert run(db, "select wide,promoted from widecsv")[0]["rows"] == [
+            [-2147483647983, 42], [4294967313, 1099511627776]]
         sales = folder / "sales data.csv"
         sales.write_text("Country,Amount\nUK,10\nUK,20\nUS,1\n", encoding="utf-8")
         people = folder / "customers.json"
@@ -120,6 +125,9 @@ def check(folder):
         assert load(db, b"Sales", str(sales).encode()) != 0 and error(db)
         sales.unlink()
         assert run(db, "select sum(Amount) from Sales")[0]["rows"] == [[31]]
+        for expr, expected in (("Amount*2+1", 65), ("Amount*(2+1)", 93),
+                               ("Amount-2-1", 22), ("Amount-(2-1)", 28)):
+            assert run(db, f"select sum({expr}) from Sales")[0]["rows"] == [[expected]], expr
         assert not query(other, b"select * from Sales") and error(other)
         assert not query(db, b"select * from 'missing.csv'") and error(db)
         assert run(db, "create table t (id integer, label text);") == []
@@ -168,6 +176,30 @@ if __name__ == "__main__":
         assert grouped[0]["rows"] == [["UK", 30], ["US", 1]], grouped
         joined = run(db, Path("join.sql").read_text())
         assert joined == [{"columns": ["Name", "Total"], "rows": [["Ada", 15], ["Leo", 30]]}], joined
+        # Rehash several times with duplicate, missing and case-sensitive keys.
+        values = ",".join(f"('K{i}',{i})" for i in range(80))
+        run(db, f"""create table labels (code text, seq integer);
+                    insert into labels values ('K7',100),{values},('K7',101),('k7',102),(NULL,103);
+                    create table probes (code text, pos integer);
+                    insert into probes values ('K7',1),('unknown',2),(NULL,3),('k7',4),('K79',5)""")
+        matches = run(db, "select p.pos,l.seq from probes p join labels l on p.code=l.code")
+        assert matches[0]["rows"] == [[1,100],[1,7],[1,101],[4,102],[5,79]], matches
+        # Equal low 32 bits must not make distinct Int64 keys compare equal.
+        run(db, """create table widekeys (k int64, seq integer);
+                   insert into widekeys values (1,1),(4294967297,2),(-1,3),(1,4),(NULL,5);
+                   create table narrowkeys (k int32, pos integer);
+                   insert into narrowkeys values (1,10),(-1,20),(NULL,30),(0,40)""")
+        for left, right in (("widekeys w", "narrowkeys n"), ("narrowkeys n", "widekeys w")):
+            sql = f"select w.seq,n.pos from {left} join {right} on w.k=n.k order by w.seq"
+            assert run(db, sql)[0]["rows"] == [[1,10],[3,20],[4,10]]
+        assert run(db, "select k,sum(seq) from widekeys group by k order by k")[0]["rows"] == [
+            [None,5],[-1,3],[1,5],[4294967297,2]]
+        run(db, """create table densekeys (k int64, seq integer);
+                   insert into densekeys values (-1,1),(1,2),(-1,3),(NULL,4)""")
+        matches = run(db, "select n.pos,d.seq from narrowkeys n join densekeys d on n.k=d.k")
+        assert matches[0]["rows"] == [[10,2],[20,1],[20,3]], matches
+        assert run(db, "select k,sum(seq) from densekeys group by k order by k")[0]["rows"] == [
+            [None,4],[-1,4],[1,2]]
         results = run(db, Path("combine.sql").read_text())
         assert results == [{"columns": ["Country", "total"], "rows": [["UK", 33], ["US", 1]]}]
     finally:
