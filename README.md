@@ -1,6 +1,8 @@
 # TeeBI-SQL
 
-Query CSV, JSON, Excel and other files with SQL inside your app. TeeBI-SQL runs in memory as a shared library, without a database server.
+Query CSV, JSON, Excel and other files with SQL inside your app. TeeBI-SQL runs in memory with a single minimal shared library (5.9 MB on Windows x64). No database server required.
+
+[Python](examples/sales.py) · [JavaScript (Node.js)](examples/sales.cjs) · [C#](examples/Sales.cs) · [Delphi / Free Pascal](examples/Pascal/) · [C](examples/sales.c) · [C++](examples/sales.cpp) · [Rust](examples/sales.rs) · [Java](examples/Sales.java) · [Kotlin](examples/Sales.kt) · [Swift](examples/sales.swift) · [Dart / Flutter](examples/sales.dart) · [PHP](examples/sales.php)
 
 [Try it online](https://berneda.com/teebi-sql/) · [Install](packages/README.md) · [Download](https://github.com/davidberneda/TeeBI-SQL/releases) · [File formats](docs/files.md)
 
