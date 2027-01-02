@@ -185,6 +185,25 @@ if __name__ == "__main__":
         assert grouped[0]["rows"] == [["UK", 30], ["US", 1]], grouped
         joined = run(db, Path("join.sql").read_text())
         assert joined == [{"columns": ["Name", "Total"], "rows": [["Ada", 15], ["Leo", 30]]}], joined
+        run(db, "create table counted (k integer, label text)")
+        counts = "select count(*),count(k),count(label) from counted"
+        assert run(db, counts)[0]["rows"] == [[0, 0, 0]]
+        run(db, "insert into counted values (NULL,'A'),(2,NULL),(NULL,NULL),(4,'B')")
+        assert run(db, counts)[0]["rows"] == [[4, 2, 2]]
+        assert run(db, counts + " where k>=2")[0]["rows"] == [[2, 2, 1]]
+        assert run(db, "select count(*),sum(k) from counted")[0]["rows"] == [[4, 6]]
+        for kind, offset in (("int32", -2), ("int64", 4294967297)):
+            table = "bins_" + kind
+            run(db, f"""create table {table} (k {kind}, v double, n integer);
+                        insert into {table} values
+                        ({offset},0.5,NULL),({offset+2},1.5,2),
+                        ({offset},2.5,3),({offset+2},3.5,NULL)""")
+            grouped = f"select k,count(*),count(n) from {table}"
+            by_key = " group by k order by k"
+            assert run(db, grouped + by_key)[0]["rows"] == [[offset,2,1],[offset+2,2,1]]
+            assert run(db, grouped + " where v>=1.5 and v<3.5" + by_key)[0]["rows"] == [
+                [offset,1,1],[offset+2,1,1]]
+            assert run(db, f"select count(n) from {table} where k>{offset}")[0]["rows"] == [[1]]
         # Rehash several times with duplicate, missing and case-sensitive keys.
         values = ",".join(f"('K{i}',{i})" for i in range(80))
         run(db, f"""create table labels (code text, seq integer);
