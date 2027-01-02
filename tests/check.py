@@ -208,6 +208,24 @@ if __name__ == "__main__":
         assert matches[0]["rows"] == [[10,2],[20,1],[20,3]], matches
         assert run(db, "select k,sum(seq) from densekeys group by k order by k")[0]["rows"] == [
             [None,4],[-1,4],[1,2]]
+        run(db, """create table readings(k int32, v double);
+                   insert into readings values(1,2.5),(-1,4.0),(-1,1.5),(1,NULL),(NULL,2.0)""")
+        assert run(db, "select min(v),max(v),min(k),max(k) from readings")[0]["rows"] == [[1.5,4,-1,1]]
+        for tables in ("readings r join densekeys d", "densekeys d join readings r"):
+            sql = f"select d.seq,r.v from {tables} on r.k=d.k where "
+            for predicate, expected in [
+                ("r.v between 1.0 and 3.0", [[1,1.5],[2,2.5],[3,1.5]]),
+                ("d.seq>=3 and d.seq<=3", [[3,1.5],[3,4]]),
+                ("d.seq>5", []),
+                ("d.seq=1 or r.v=2.5", [[1,1.5],[1,4],[2,2.5]]),
+            ]:
+                actual = run(db, sql + predicate + " order by d.seq,r.v")[0]["rows"]
+                assert actual == expected, (tables, predicate, actual)
+        # Groups with no surviving matches must not appear as NULL sums.
+        for tables in ("narrowkeys n join densekeys d", "densekeys d join narrowkeys n"):
+            grouped = f"select n.pos,sum(d.seq) from {tables} on n.k=d.k where "
+            assert run(db, grouped + "d.seq>=3 group by n.pos")[0]["rows"] == [[20,3]]
+            assert run(db, grouped + "d.seq>5 group by n.pos")[0]["rows"] == []
         run(db, """create table event_dates(id int,d date);
                    insert into event_dates values(1,'2024-02-29'),(2,'2025-01-01'),(3,'2025-06-30')""")
         for predicate in ("d >= '2025-01-01'", "'2025-01-01' <= d"):

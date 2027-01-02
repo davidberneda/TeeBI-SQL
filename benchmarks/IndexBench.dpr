@@ -133,6 +133,8 @@ begin
       Measure('having','SELECT region, SUM(amount) AS total FROM orders GROUP BY region HAVING SUM(amount) > 25000000 ORDER BY region');
       Measure('join_count','SELECT COUNT(*) FROM orders o JOIN zones d ON o.region = d.code');
       Measure('join_sum','SELECT d.zone, SUM(o.amount) AS total FROM orders o JOIN zones d ON o.region = d.code GROUP BY d.zone ORDER BY d.zone');
+      Measure('all_rows','SELECT COUNT(*) FROM orders o JOIN zones d ON o.region=d.code WHERE o.amount>=1');
+      Measure('group_mm','SELECT region,MIN(amount),MAX(amount) FROM orders GROUP BY region ORDER BY region');
       Measure('join_where','SELECT d.zone, SUM(o.amount) AS total FROM orders o JOIN zones d ON o.region = d.code WHERE o.amount >= 950 GROUP BY d.zone ORDER BY d.zone');
     end
     else if ParamStr(5)='expr' then
