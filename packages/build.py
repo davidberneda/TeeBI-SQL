@@ -21,36 +21,34 @@ out.mkdir(parents=True, exist_ok=True)
 checks = {name: digest for digest, name in
           (line.split() for line in (src / "SHA256SUMS.txt").read_text().splitlines())}
 url = "https://github.com/davidberneda/TeeBI-SQL"
-summary = "Embedded SQL for CSV, Excel, JSON and XML files"
-intro = f"""# TeeBI-SQL
+summary = "Query CSV, Excel, JSON and XML files in memory with SQL. Join files, group totals and pivot data without a database server."
+docs = f"{url}/blob/main"
+sql = "SELECT Country, SUM(Amount) AS Total FROM 'sales.csv' GROUP BY Country ORDER BY Country"
+guides = {
+    "node": ("Node.js 20+", "npm install teebi-sql" + ("@next" if preview else ""), "js",
+             f"""const {{ query }} = require('teebi-sql');
+const sql = "{sql}";
+console.log(query(sql)[0].rows);""",
+             'Node.js decodes JSON into an array of result sets. Use `query(sql, "csv")` '
+             'for text, especially for integers outside the safe JavaScript range.'),
+    "dotnet": (".NET 8+", "dotnet add package TeeBI.Sql" + (" --prerelease" if preview else ""), "csharp",
+               f"""var sql = "{sql}";
+System.Console.WriteLine(TeeBI.Sql.Query(sql));""",
+               'The C# API returns a JSON string. Use `TeeBI.Sql.Query(sql, "csv")` for CSV text.'),
+    "python": ("Python 3.9+", "python -m pip install " + ("--pre " if preview else "") + "teebi-sql", "python",
+               f"""import teebi
 
-{summary}. The native engine runs in your application, without a database server.
-Windows x64 and Linux x64 (glibc 2.34+, zlib and libgcc_s) only.
-Run trusted SQL only. Each call opens a separate in-memory session.
-Use one thread at a time. Relative paths start in the working directory.
-
-[Documentation and examples]({url})
-
-"""
-sql = "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (10),(21); SELECT SUM(n) AS total FROM t"
-examples = {
-    "node": f"""\x60\x60\x60js
-const {{ query }} = require('teebi-sql');
-console.log(query("{sql}")[0].rows);
-console.log(query("{sql}", "csv"));
-\x60\x60\x60
-JavaScript numbers can lose precision for large integers.""",
-    "dotnet": f"""\x60\x60\x60csharp
-Console.WriteLine(TeeBI.Sql.Query("{sql}"));
-Console.WriteLine(TeeBI.Sql.Query("{sql}", "csv"));
-\x60\x60\x60
-The .NET 8 API returns a UTF-8 result decoded as a string.""",
-    "python": f"""\x60\x60\x60python
-import teebi
-print(teebi.query("{sql}")[0]["rows"])
-print(teebi.query("{sql}", "csv"))
-\x60\x60\x60"""
+sql = "{sql}"
+print(teebi.query(sql)[0]["rows"])""",
+               'Python decodes JSON into a list of result sets. Use `teebi.query(sql, "csv")` for CSV text.'),
 }
+
+
+def readme(name):
+    runtime, install, language, example, result = guides[name]
+    return (src / "registry.md").read_text(encoding="utf-8").format(
+        runtime=runtime, install=install, language=language, example=example,
+        result=result, docs=docs, url=url)
 
 
 def run(args, cwd):
@@ -71,8 +69,8 @@ def wheel(root, tag, file, binary, notice):
         encoding="utf-8")
     (info / "METADATA").write_text(
         f"Metadata-Version: 2.3\nName: teebi-sql\nVersion: {py_version}\nSummary: {summary}\n"
-        f"Project-URL: Source, {url}\nLicense: MIT\nRequires-Python: >=3.9\n"
-        "Description-Content-Type: text/markdown\n\n" + intro + examples["python"] + "\n",
+        f"Project-URL: Documentation, {docs}/docs/files.md\nProject-URL: Source, {url}\nLicense: MIT\nRequires-Python: >=3.9\n"
+        "Description-Content-Type: text/markdown\n\n" + readme("python"),
         encoding="utf-8")
     run([sys.executable, "-m", "wheel", "pack", str(folder), "-d", str(out)], root)
 
@@ -81,7 +79,7 @@ with tempfile.TemporaryDirectory() as work:
     root = Path(work)
     for name in ("node", "dotnet"):
         shutil.copytree(src / name, root / name, ignore=shutil.ignore_patterns("bin", "obj", "node_modules"))
-        (root / name / "README.md").write_text(intro + examples[name] + "\n", encoding="utf-8")
+        (root / name / "README.md").write_text(readme(name), encoding="utf-8")
     manifest = root / "node/package.json"
     metadata = json.loads(manifest.read_text())
     metadata["version"] = package_version
