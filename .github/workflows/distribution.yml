@@ -96,6 +96,7 @@ jobs:
 
   windows:
     needs: prepare
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -143,7 +144,9 @@ jobs:
 
   publish:
     needs: [prepare, windows]
-    if: inputs.target != 'prepare' && github.ref == 'refs/heads/main' && inputs.confirm == needs.prepare.outputs.package
+    if: >-
+      needs.prepare.result == 'success' && needs.windows.result == 'success' &&
+      inputs.target != 'prepare' && github.ref == 'refs/heads/main' && inputs.confirm == needs.prepare.outputs.package && !cancelled()
     runs-on: ubuntu-latest
     environment: registries
     permissions:
