@@ -15,6 +15,23 @@
 
 Keep Delphi XE4 and newer source compatibility. Compare Delphi and Free Pascal on Windows and Linux with assertions disabled and timed blocks of at least three seconds.
 
+## v0.8 proposal — call application functions from SQL
+
+Reuse application logic in SQL expressions. For example, an invoice application
+could supply its own tax calculation and customer validation rules.
+
+```sql
+SELECT Country, SUM(@CalculateTax(Amount, Country)) AS Tax
+FROM @Invoices
+WHERE @IsValidEmail(Email)
+GROUP BY Country;
+```
+
+- Register scalar functions per session with `Bind`. In Delphi, also allow explicitly exposed methods on the optional `Self` context. Explicit bindings take precedence.
+- Resolve each call and validate its argument and return types when preparing the expression. Support nested calls, columns, literals and `@variables` through the same parser.
+- Use a common C callback with typed arguments, a typed result and explicit NULL and error handling. Prepare adapters once. Avoid per-row RTTI lookup and `Variant` conversion at the callback boundary. The existing expression evaluator may still use `Variant` internally.
+- Prioritize correct, portable calls over speed. Test Delphi XE4 compatibility, FPC, session isolation, invalid signatures, NULLs and exceptions. Include independent C, Pascal, Python, Node.js and C# examples.
+
 ## Later ideas
 
 - Reuse data within a session and invalidate it when the source changes.
