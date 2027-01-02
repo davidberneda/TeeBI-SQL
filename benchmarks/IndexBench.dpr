@@ -34,8 +34,8 @@ begin
   @Close:=GetProcAddress(Lib,'teebi_close');
   DB:=Open();
   if DB=nil then raise Exception.Create('Cannot open database');
-  Import('facts','build/measure/facts.csv');
-  Import('dim','build/measure/dim.csv');
+  Import('facts',UTF8String('build/measure/'+ParamStr(5)+'facts.csv'));
+  Import('dim',UTF8String('build/measure/'+ParamStr(5)+'dim.csv'));
 end;
 
 function TEngine.Run(const SQL:UTF8String):UTF8String;
@@ -99,22 +99,30 @@ begin
 end;
 
 begin
-  if ParamCount<>4 then raise Exception.Create('Usage: IndexBench before.dll after.dll milliseconds logical_cpu');
+  if not (ParamCount in [4,5]) then raise Exception.Create('Usage: IndexBench before.dll after.dll milliseconds logical_cpu [dataset]');
   Duration:=StrToInt(ParamStr(3));
   if SetThreadAffinityMask(GetCurrentThread,NativeUInt(1) shl StrToInt(ParamStr(4)))=0 then
      RaiseLastOSError;
   try
     E[0].Init(ParamStr(1));
     E[1].Init(ParamStr(2));
-    if E[0].Run('select wide,bigkey from dim limit 1')<>E[1].Run('select wide,bigkey from dim limit 1') then
-       raise Exception.Create('Int64 import mismatch');
-    Key('sparse');
-    Key('wide');
-    Key('labelkey');
-    Key('dense');
-    Key('bigkey');
-    Measure('multi','select category,area,sum(amount) as total from facts group by category,area order by category,area');
-    Measure('filter','select sum(amount) as total from facts where amount>=950');
+    if ParamCount=5 then
+    begin
+      Measure('join_'+UTF8String(ParamStr(5)),'select d.zone,sum(f.amount) as total from facts f join dim d on f.labelkey=d.code group by d.zone order by d.zone');
+      Measure('group_'+UTF8String(ParamStr(5)),'select labelkey,sum(amount) as total from facts group by labelkey order by labelkey');
+    end
+    else
+    begin
+      if E[0].Run('select wide,bigkey from dim limit 1')<>E[1].Run('select wide,bigkey from dim limit 1') then
+         raise Exception.Create('Int64 import mismatch');
+      Key('sparse');
+      Key('wide');
+      Key('labelkey');
+      Key('dense');
+      Key('bigkey');
+      Measure('multi','select category,area,sum(amount) as total from facts group by category,area order by category,area');
+      Measure('filter','select sum(amount) as total from facts where amount>=950');
+    end;
   finally
     E[1].Done;
     E[0].Done;

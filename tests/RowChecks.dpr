@@ -27,6 +27,39 @@ begin
   end;
 end;
 
+procedure CheckText;
+var Index:TRowIndex;
+    Col:TDataItem;
+    I:TInteger;
+begin
+  Col:=TDataItem.Create(dkText);
+  try
+    Col.Resize(1024);
+    Col.TextData[0]:='';
+    Col.TextData[1]:='a'#0'b';
+    Col.TextData[2]:='a'#0'c';
+    Col.TextData[3]:='A';
+    Col.TextData[4]:='a';
+    Col.TextData[5]:=Col.TextData[1];
+    for I:=6 to Col.Count-1 do
+        Col.TextData[I]:='prefix'+IntToStr(I);
+    Index.Init(Col);
+    for I:=0 to Col.Count-1 do
+        if I=5 then
+        begin
+          if Index.Add(I)<>1 then Halt(14);
+        end
+        else if Index.Add(I)<>-1 then Halt(15);
+    Index.Finish;
+    for I:=0 to Col.Count-1 do
+        if (I<>1) and (Index.FindText(Col.TextData[I])<>I) then Halt(16);
+    if Index.FindText('a'#0'd')<>-1 then Halt(17);
+    Index.Clear;
+  finally
+    Col.Free;
+  end;
+end;
+
 var Idx:TRowIndex;
     Col:TDataItem;
     I:TInteger;
@@ -34,6 +67,7 @@ var Idx:TRowIndex;
     X:Int64;
     V:String;
 begin
+  CheckText;
   CheckRange(Low(Int64),Low(Int64)+3);
   CheckRange(High(Int64)-3,High(Int64));
   CheckRange(Low(Int64),High(Int64));

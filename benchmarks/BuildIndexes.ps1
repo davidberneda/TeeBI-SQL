@@ -5,7 +5,8 @@ param(
   [string]$Sources='..\BI\sources',
   [string]$Fpc64='ppcx64.exe',
   [string]$Fpc32='ppc386.exe',
-  [string]$Fpc32Units=''
+  [string]$Fpc32Units='',
+  [switch]$Assembly
 )
 $ErrorActionPreference='Stop'
 foreach ($target in $Targets) {
@@ -21,6 +22,7 @@ foreach ($target in $Targets) {
     & "dcc$arch" @argsD benchmarks/IndexBench.dpr >> $log
   } else {
     $opts=@('-B','-Mdelphi','-O3','-Xs','-g-','-Sa-','-Cr-','-Co-','-dRELEASE','-dTEEBI_HEADLESS','-dTEEBI_VERIFY_RELEASE',"-Fu$src","-Fi$src","-FU$out","-FE$out")
+    if ($Assembly) { $opts+=@('-al','-Xm') }
     if ($arch -eq '32') {
       if ($Fpc32Units) { $opts+=@('-n',"-Fu$Fpc32Units\*") }
       & $Fpc32 @opts TeeBISQL.dpr > $log

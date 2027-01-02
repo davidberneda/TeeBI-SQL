@@ -29,3 +29,24 @@ Both builds in the recorded comparison include the Int64 import correction. Earl
 | filter | Ungrouped filtered sum as a control |
 
 Each join groups the matched rows by four zones. Each single-key grouping returns 1,000 sorted groups. The wide input schema, text distribution and native measurement differ from the Python benchmark in run.py.
+
+## Text key comparison
+
+[Text results](text-results.csv) compare BI commit `06e8efb` with the text index that stores the RTL hash alongside the row number. Use the same build commands above, adding `-Assembly` to both builds for FPC listings. Run the new harness for both libraries.
+
+```powershell
+python benchmarks/text_data.py
+foreach ($target in 'd32','d64','f32','f64') {
+    $bits=$target.Substring(1)
+    foreach ($data in 'short','medium','long','miss') {
+        & "build/measure/after/d$bits/IndexBench.exe" "build/measure/before/$target/TeeBISQL.dll" "build/measure/after/$target/TeeBISQL.dll" 275 4 $data
+    }
+}
+python benchmarks/unwind.py build/measure/after/f32 build/measure/after/f64
+```
+
+All inputs contain one million fact rows. The short case uses 20 region codes, medium uses 1,000 labels, and long uses 10,000 path-like labels. The miss case uses 2,000 fact keys with 1,000 matching dimension keys. Only the join excludes unmatched rows. The two Win64 long-key repeats used 650 ms with reversed library order. Results are reported in the same before/after direction throughout.
+
+The text slots require 8 bytes in Win32 and 16 bytes in Win64, twice the previous head-only storage. For 1,000 distinct labels this adds 8 KiB or 16 KiB for 2,048 slots. The source strings are still shared. A hash match requires full string equality. Rehashing reuses the saved hashes.
+
+The FPC 3.2.2 listings contained 22 static local-unwind call sites on Win64 and zero on Win32, both before and after. The listings include generated methods that the linker can discard. The seven PartialSum exits are alternative parser exits. The single MatchRows exit follows the fallback when partial aggregation cannot be used. No local unwind appears in the normal key lookup or aggregation loop. Counts are static sites, not runtime call counts.
