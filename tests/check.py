@@ -135,6 +135,8 @@ def check(folder):
         # One intermediate exceeds Int32. Other rows still use the prepared tree.
         assert run(db, "select sum(Amount*200000000) from Sales")[0]["rows"] == [[6200000000]]
         assert run(db, "select sum(Amount*1.5) from Sales")[0]["rows"] == [[46.5]]
+        assert run(db, "select Amount from Sales where Country='UK' and Amount>=15")[0]["rows"] == [[20]]
+        assert run(db, "select Amount from Sales where Amount>=15 and Country='UK'")[0]["rows"] == [[20]]
         assert not query(other, b"select * from Sales") and error(other)
         assert not query(db, b"select * from 'missing.csv'") and error(db)
         assert run(db, "create table t (id integer, label text);") == []
@@ -226,6 +228,18 @@ if __name__ == "__main__":
             grouped = f"select n.pos,sum(d.seq) from {tables} on n.k=d.k where "
             assert run(db, grouped + "d.seq>=3 group by n.pos")[0]["rows"] == [[20,3]]
             assert run(db, grouped + "d.seq>5 group by n.pos")[0]["rows"] == []
+        run(db, """create table ranks(id int32, score int64, tag text);
+                   insert into ranks values(1,0,''),(2,8,'Ab'),(3,8,'ab'),(4,4,'Ab'),
+                   (5,NULL,NULL),(6,2,'A_'),(7,0,''),(8,NULL,NULL)""")
+        assert run(db, "select distinct score from ranks order by score")[0]["rows"] == [
+            [None], [0], [2], [4], [8]]
+        assert run(db, "select distinct tag from ranks order by tag limit 2")[0]["rows"] == [
+            [None], [""]]
+        assert run(db, "select id from ranks order by score desc,id limit 3 offset 1")[0]["rows"] == [
+            [3], [4], [6]]
+        assert run(db, "select id from ranks where tag like 'a_' order by id")[0]["rows"] == [
+            [2], [3], [4], [6]]
+        assert run(db, "select id from ranks where tag like 'A!_' escape '!'")[0]["rows"] == [[6]]
         run(db, """create table event_dates(id int,d date);
                    insert into event_dates values(1,'2024-02-29'),(2,'2025-01-01'),(3,'2025-06-30')""")
         for predicate in ("d >= '2025-01-01'", "'2025-01-01' <= d"):

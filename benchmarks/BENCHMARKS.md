@@ -1,5 +1,7 @@
 # One million sales rows
 
+See the [Windows comparison against v0.5.0](WINDOWS-COMPARISON.md) for DuckDB, SQLite and paired Delphi and FPC runs. The [subsequent selection benchmarks](SELECT.md) cover TOP, DISTINCT, AND and LIKE.
+
 The grouped JOIN took **41.27 ms** in the v0.3.0 Win64 preview. The
 [previous v0.2.0 run](https://github.com/davidberneda/TeeBI-SQL/blob/a0bf623/BENCHMARKS.md)
 measured 549.71 ms. These are separate runs. For a paired comparison see

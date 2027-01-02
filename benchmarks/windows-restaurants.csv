@@ -1,0 +1,17 @@
+target,format,run1,run2,run3,run4,run5,run6,run7
+0.5.0 Delphi Win64,restaurants.json,381.39,395.7,388.65,386.27,424.66,391.5,379.58
+0.5.0 Delphi Win64,Restaurants.bi,18.85,18.55,18.31,18.05,19.05,18.75,18.91
+Current Delphi Win64,restaurants.json,386.8,394.61,420.15,450.98,406.76,386.06,396.36
+Current Delphi Win64,Restaurants.bi,18.79,18.89,19.29,20.12,19.32,20.3,21.17
+0.5.0 Delphi Win32,restaurants.json,335.09,346.2,333.51,330.16,329.01,336.49,330.28
+0.5.0 Delphi Win32,Restaurants.bi,17.23,17.45,27.67,17.3,16.65,17.29,17.13
+Current Delphi Win32,restaurants.json,346.06,357.63,325.75,335.63,335.52,334.84,329.97
+Current Delphi Win32,Restaurants.bi,16.94,16.76,17.01,17.84,17.15,16.65,16.92
+0.5.0 FPC Win64,restaurants.json,716.17,706.07,711.01,700.12,700.06,711.77,701.78
+0.5.0 FPC Win64,Restaurants.bi,16.16,16.25,15.78,16.64,15.93,15.98,16.89
+Current FPC Win64,restaurants.json,732.48,687.14,693.07,789.48,696.91,690.09,713.07
+Current FPC Win64,Restaurants.bi,16.64,17.62,16.2,15.91,15.62,16.8,16.42
+0.5.0 FPC Win32,restaurants.json,695.41,686.99,689.0,689.3,686.08,732.6,700.28
+0.5.0 FPC Win32,Restaurants.bi,16.88,17.81,15.89,16.04,15.91,15.95,15.83
+Current FPC Win32,restaurants.json,709.22,688.44,692.64,689.98,686.53,742.4,732.09
+Current FPC Win32,Restaurants.bi,15.84,15.96,16.62,16.64,16.3,16.7,18.96
