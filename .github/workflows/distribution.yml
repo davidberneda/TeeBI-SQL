@@ -7,6 +7,10 @@ on:
         type: choice
         options: [prepare, pypi, npm, nuget, bindings]
         default: prepare
+      draft_id:
+        description: Optional numeric GitHub draft release ID for prepare only
+        required: false
+        type: string
       confirm:
         description: For uploads only, enter the exact package version from the preparation run
         required: false
@@ -36,6 +40,19 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
+      - name: Fetch pinned native archives from the draft
+        if: inputs.target == 'prepare' && inputs.draft_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+        run: python publish/draft.py
+      - name: Pass the verified Windows archive to the installer job
+        if: inputs.target == 'prepare' && inputs.draft_id != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: draft-windows
+          path: build/artifacts/*/*-windows-x64.zip
+          if-no-files-found: error
       - id: version
         working-directory: publish
         run: |
@@ -80,6 +97,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
+      - name: Restore draft archive
+        if: inputs.target == 'prepare' && inputs.draft_id != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: draft-windows
+          path: build/artifacts
       - run: python publish/smoke.py
       - name: Build installer and WinGet manifests
         run: |

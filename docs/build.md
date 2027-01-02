@@ -1,6 +1,6 @@
 # Building TeeBI-SQL
 
-For the v0.6 preview in development, use TeeBI commit `dc9a8f6`. The v0.5.0 release used `3ef70b0`. See [the roadmap](roadmap.md) for future work.
+Build v0.6.0 against [TeeBI dc9a8f6](https://github.com/Steema/TeeBI/commit/dc9a8f6). The v0.5.0 release used `3ef70b0`. See [the roadmap](roadmap.md) for future work.
 
 ## Linux x86-64 with Free Pascal (experimental)
 
@@ -38,6 +38,12 @@ with -LinuxSDK, -MacSDK and -NDK. Outputs go to build/`<platform>`.
 The optional iosdevice64 and iossimarm64 targets require -DeviceSDK and
 -SimulatorSDK respectively. Both need an imported Apple SDK. Linking,
 framework packaging and signing for iOS remain unverified.
+
+## v0.6.0 binary preview
+
+Windows x86 and x64 use Delphi. Linux x64 has Delphi and headless Free Pascal builds.
+The FPC library excludes PDF, XLSX, HTML and GeoJSON. Both Android ABIs and
+both macOS architectures are cross-compiled. Device tests are pending and the macOS libraries are unsigned.
 
 ## v0.5.0 binary preview
 

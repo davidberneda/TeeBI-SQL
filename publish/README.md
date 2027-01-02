@@ -1,13 +1,13 @@
 # Distribute TeeBI-SQL
 
-Use one [release configuration](release.json) for all channels. Version 0.5.0
-and preview 1 mean 0.5.0rc1 for Python, 0.5.0~rc1-1 for Debian and
-0.5.0-preview.1 elsewhere. Set preview to 0 for a stable release.
-The native input tag remains v0.5.0. Use a new version for new binaries.
+Use one [release configuration](release.json) for all channels. Version 0.6.0
+and preview 1 mean 0.6.0rc1 for Python, 0.6.0~rc1-1 for Debian and
+0.6.0-preview.1 elsewhere. Set preview to 0 for a stable release.
+The native input tag remains v0.6.0. Use a new version for new binaries.
 
 ## Prepare a release
 
-1. Publish the native ZIPs in GitHub Releases. Review and update
+1. Attach the native ZIPs to a GitHub release or draft. Review and update
    [the pinned checksums](../packages/SHA256SUMS.txt) from the trusted builds.
    Each generator verifies the archives, downloading missing ones from the tag.
 2. Run the steps below from the repository root, or use the manual workflow.
@@ -35,7 +35,10 @@ language bindings. They do not provide a command-line SQL shell.
 Configure a protected environment named registries with a
 reviewer and main-only deployments before allowing uploads.
 
-Run TeeBI-SQL distribution with **prepare** first. Linux builds the bindings,
+Run TeeBI-SQL distribution with **prepare** first. For an unpublished draft,
+supply its numeric release ID in `draft_id`. The workflow checks the tag and
+SHA-256 of every native ZIP before packaging. Leave the field blank for
+published releases. Linux builds the bindings,
 checks wheel metadata, runs an npm dry run, tests all three packages, builds
 and tests the Debian payload and checks the formula syntax. Windows tests the
 same bindings, builds the installer and generates manifests. Download both
@@ -43,7 +46,7 @@ artifacts for review. The workflow never deploys to berneda.com or submits PRs.
 
 An upload run rebuilds from the same commit and pinned archives. Select pypi,
 npm, nuget or bindings (all three) and enter the exact package version, e.g.
-0.5.0-preview.1. A blank or mismatched confirmation skips the upload job.
+0.6.0-preview.1. A blank or mismatched confirmation skips the upload job.
 After partial success, retry only the missing channel. Registries can reject
 reuse of a version. Verify installation from a clean environment afterwards.
 
@@ -81,8 +84,8 @@ npm publish build/publish/*/bindings/*.tgz --ignore-scripts --dry-run --tag next
 
 The smoke test installs local packages and checks a CSV sum of 31 in each
 language. npm retrieves Koffi. Once published, verify previews with
-`pip install teebi-sql==0.5.0rc1`, `npm install teebi-sql@next` and
-`dotnet add package TeeBI.Sql --version 0.5.0-preview.1`.
+`pip install teebi-sql==0.6.0rc1`, `npm install teebi-sql@next` and
+`dotnet add package TeeBI.Sql --version 0.6.0-preview.1`.
 Use the unversioned commands for stable releases.
 
 ## Signed APT repository
@@ -99,7 +102,7 @@ staging directory before indexing if keeping past versions.
 
 ```sh
 python3 publish/prepare.py deb
-repo=build/publish/0.5.0-preview.1/apt
+repo=build/publish/0.6.0-preview.1/apt
 dpkg-deb --info "$repo"/*.deb
 bash publish/index-apt.sh "$repo"
 ```

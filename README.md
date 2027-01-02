@@ -36,9 +36,18 @@ GROUP BY _filename;
 
 In the sample folder, `orders.csv` totals 145 and `sales.csv` totals 31.
 
-Run these queries from [examples/](examples/README.md) with trusted files and SQL. You can also [pivot sales by year](examples/pivot.sql) or [select an Excel worksheet](examples/worksheet.sql).
+### Pivot monthly sales by year
 
-### Coming in v0.6
+```sql
+SELECT SUM(Amount) AS Total FROM MonthlySales
+GROUP BY SalesMonth, SalesYear COLUMNS;
+```
+
+[Run the full example](examples/pivot.sql) to create the table. Each year becomes a column.
+
+Run the file queries from [examples/](examples/README.md) with trusted files and SQL.
+
+### What's new in v0.6.0 preview
 
 Compared with v0.5, v0.6 speeds up counts, grouping, joins and top-N queries. It also fixes SQL operator precedence and preserves large integers when reading CSV files.
 
