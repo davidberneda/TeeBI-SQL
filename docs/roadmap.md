@@ -6,6 +6,7 @@
 
 - **Query application data.** [The prototype](../examples/bindings/) resolves `@variables` in FROM and JOIN using explicit bindings or an optional Pascal context. Measure conversion separately from SQL execution.
 - **Identify the loaded engine.** SQL `SELECT version()` and the C API `teebi_version()` return the same version string without opening a file.
+- **Speed up CSV imports.** The experimental single-threaded `TBIFastCSV` reader handles ASCII codes and small integers. In Pascal, `TSQLParser.CSVReaderMode` defaults to `Classic`. Choose `Automatic` to fall back to the classic reader or `Fast` to reject unsupported input. See the [million-row comparison](../benchmarks/FAST-CSV.md).
 
 ## v0.7 proposals
 
