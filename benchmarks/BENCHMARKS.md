@@ -106,4 +106,6 @@ build/bench-env/Scripts/python.exe -B benchmarks/syntax.py build/Win64/TeeBISQL.
 
 ## Linux compiler comparison
 
+[Current Linux validation and comparison with 0.5.0, DuckDB and SQLite](LINUX-COMPARISON.md)
+
 [Delphi 13.2 and Free Pascal 3.2.2 on the same Linux CPU](compilers.md)
