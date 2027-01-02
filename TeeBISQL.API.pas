@@ -4,14 +4,22 @@ unit TeeBISQL.API;
 
 interface
 
-uses {$IFDEF FPC}SysUtils,{$ELSE}System.SysUtils,{$ENDIF} BI.SQL.Script;
+uses {$IFDEF FPC}SysUtils,{$ELSE}System.SysUtils,{$ENDIF} BI.DataItem, BI.Arrays, BI.SQL.Script;
 
 type
+  TResolver=function(User:Pointer; Path:PAnsiChar; Sink:Pointer):Integer; cdecl;
   TSession=class(TSQLScript)
+    Resolver:TResolver;
+    User:Pointer;
     Error:UTF8String;
+    function ReadVariable(const Path:String):TDataItem; override;
     procedure Fail(const E:Exception);
   end;
 
+procedure teebi_set_resolver(DB:TSession; Fn:TResolver; User:Pointer); cdecl;
+procedure teebi_source_error(Sink:Pointer; Message:PAnsiChar); cdecl;
+function teebi_column(Sink:Pointer; Name:PAnsiChar; Kind,Count:Integer;
+                      Values,Missing:Pointer):Integer; cdecl;
 function teebi_open:TSession; cdecl;
 function teebi_import(DB:TSession; Name,Path:PAnsiChar):Integer; cdecl;
 function teebi_query_format(DB:TSession; SQL,FormatName:PAnsiChar):PAnsiChar; cdecl;
@@ -36,6 +44,79 @@ begin
   {$ELSE}
   Result:=UTF8ToString(P);
   {$ENDIF}
+end;
+
+type
+  PSource=^TSource;
+  TSource=record
+    Data:TDataItem;
+    Error:String;
+  end;
+
+procedure teebi_set_resolver(DB:TSession; Fn:TResolver; User:Pointer); cdecl;
+begin
+  if DB=nil then Exit;
+  DB.Resolver:=Fn;
+  DB.User:=User;
+end;
+
+procedure teebi_source_error(Sink:Pointer; Message:PAnsiChar); cdecl;
+begin
+  if (Sink<>nil) and (Message<>nil) then PSource(Sink)^.Error:=Input(Message);
+end;
+
+function teebi_column(Sink:Pointer; Name:PAnsiChar; Kind,Count:Integer;
+                      Values,Missing:Pointer):Integer; cdecl;
+const Kinds:array[1..5] of TDataKind=(dkInt64,dkDouble,dkText,dkBoolean,dkDateTime);
+var Table,Col:TDataItem;
+    I:Integer;
+    Title:String;
+    V:PByte;
+begin
+  Result:=-1;
+  if (Sink=nil) or (PSource(Sink)^.Error<>'') then Exit;
+  try
+    Table:=PSource(Sink)^.Data;
+    Title:=Input(Name);
+    if (Title='') or (Table.Items.Find(Title)<>nil) or
+       (Kind<1) or (Kind>5) or (Count<0) or ((Count>0) and (Values=nil)) then
+      raise Exception.Create('Invalid source column: '+Title);
+    if Table.Items.Count=0 then Table.Resize(Count)
+    else if Table.Count<>Count then raise Exception.Create('Column length mismatch: '+Title);
+    Col:=Table.Items.Add(Title,Kinds[Kind]);
+    Col.Resize(Count);
+    V:=Values;
+    for I:=0 to Count-1 do
+      if (Missing<>nil) and (PByte(Missing)[I]<>0) then Col.Missing[I]:=True
+      else case Kind of
+        1: Col.Int64Data[I]:=PInt64(@V[NativeInt(I)*8])^;
+        2: Col.DoubleData[I]:=PDouble(@V[NativeInt(I)*8])^;
+        3: Col.TextData[I]:=Input(PPAnsiChar(@V[NativeInt(I)*SizeOf(Pointer)])^);
+        4: Col.BooleanData[I]:=V[I]<>0;
+        5: Col.DateTimeData[I]:=PDouble(@V[NativeInt(I)*8])^;
+      end;
+    Result:=0;
+  except
+    on E:Exception do PSource(Sink)^.Error:=E.Message;
+  end;
+end;
+
+function TSession.ReadVariable(const Path:String):TDataItem;
+var Source:TSource;
+    Status:Integer;
+begin
+  Result:=nil;
+  if not Assigned(Resolver) or (Path='') then Exit;
+  Source.Data:=TDataItem.Create(True);
+  try
+    Status:=Resolver(User,PAnsiChar(UTF8String(Path)),@Source);
+    if Source.Error<>'' then raise Exception.Create('@'+Path+': '+Source.Error);
+    if (Status<>0) or (Source.Data.Items.Count=0) then Exit;
+    Result:=Source.Data;
+    Source.Data:=nil;
+  finally
+    Source.Data.Free;
+  end;
 end;
 
 function teebi_open:TSession; cdecl;

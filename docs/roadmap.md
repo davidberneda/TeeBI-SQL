@@ -2,6 +2,10 @@
 
 [v0.6.0 preview](https://github.com/davidberneda/TeeBI-SQL/releases/tag/v0.6.0) improved query performance and fixed SQL operator precedence and large CSV integers.
 
+## v0.7 in development
+
+- **Query application data.** [The prototype](../examples/bindings/) resolves `@variables` in FROM and JOIN using explicit bindings or an optional Pascal context. Measure conversion separately from SQL execution.
+
 ## v0.7 proposals
 
 - **Identify the loaded engine.** Expose the native version through `teebi_version()` and `SELECT teebi_version()`. Generate both from the same version metadata and test them against the packaged library.

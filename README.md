@@ -16,6 +16,12 @@ GROUP BY Country;
 
 With [sales.csv](examples/sales.csv), the UK totals 30 and the US totals 1.
 
+### Query application data ([v0.7 prototype](examples/bindings/))
+
+```sql
+SELECT Text, COUNT(*) AS N FROM @Memo1.Lines GROUP BY Text;
+```
+
 ### Join a CSV file with JSON
 
 ```sql

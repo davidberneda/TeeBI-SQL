@@ -21,6 +21,18 @@ int TEEBI_CALL teebi_android_init(void *vm, void *context);
 teebi_db *TEEBI_CALL teebi_open(void);
 void TEEBI_CALL teebi_close(teebi_db *db);
 
+/* The resolver runs synchronously once per @path per statement. Path excludes @.
+   Return 0 after submitting columns, -1 on failure. Never retain the sink.
+   Values (int64, double, string pointers, uint8 or double) are copied before teebi_column returns. All columns have the same
+   row count. Optional missing bytes are nonzero for NULL. Dates are Delphi
+   TDateTime doubles (days from 1899-12-30). Text is const char *[]. */
+enum teebi_kind { TEEBI_INT64=1, TEEBI_DOUBLE, TEEBI_TEXT, TEEBI_BOOL, TEEBI_DATE };
+typedef int (TEEBI_CALL *teebi_resolver)(void *user, const char *path, void *sink);
+void TEEBI_CALL teebi_set_resolver(teebi_db *db, teebi_resolver fn, void *user);
+int TEEBI_CALL teebi_column(void *sink, const char *name, int kind, int count,
+                            const void *values, const unsigned char *missing);
+void TEEBI_CALL teebi_source_error(void *sink, const char *message);
+
 /* Return 0 on success and -1 on failure. */
 int TEEBI_CALL teebi_import(teebi_db *db, const char *name, const char *path);
 int TEEBI_CALL teebi_export(teebi_db *db, const char *sql, const char *path);
