@@ -69,9 +69,12 @@ def _adapter(sources):
     @_resolver
     def resolve(user, path, sink):
         try:
-            rows = lookup.get(path.decode().casefold())
-            if rows is None:
+            key = path.decode().casefold()
+            if key not in lookup:
                 return -1
+            rows = lookup[key]
+            if isinstance(rows, str) or not hasattr(rows, "__len__"):
+                return _send(column, sink, "Value", [rows])
             if len(rows) and isinstance(rows[0], dict):
                 keys = rows[0].keys()
                 if not keys or any(row.keys() != keys for row in rows):

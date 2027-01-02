@@ -73,6 +73,7 @@ type
   TResolve = function(User: Pointer; Path: PAnsiChar; Sink: Pointer): Integer; cdecl;
 
 procedure teebi_set_resolver(DB: Pointer; Fn: TResolve; User: Pointer); cdecl; external Lib;
+function teebi_list_column(Sink: Pointer; Name: PAnsiChar): Integer; cdecl; external Lib;
 procedure teebi_source_error(Sink: Pointer; Msg: PAnsiChar); cdecl; external Lib;
 function teebi_column(Sink: Pointer; Name: PAnsiChar; Kind, Count: Integer;
   Values, Missing: Pointer): Integer; cdecl; external Lib;
@@ -212,6 +213,7 @@ var Rows: array of TValue;
     end;
     Send(Sink,'LineNo',1,N,Pointer(Index));
     Send(Sink,'Text',3,N,Pointer(Text));
+    if teebi_list_column(Sink,'Text') <> 0 then raise Exception.Create('Invalid list column');
   end;
 
 begin

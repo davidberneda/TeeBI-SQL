@@ -38,7 +38,7 @@ end;
 exports teebi_android_init;
 {$ENDIF}
 
-exports teebi_set_resolver, teebi_column, teebi_source_error,
+exports teebi_set_resolver, teebi_column, teebi_list_column, teebi_source_error,
         teebi_open, teebi_import, teebi_query, teebi_query_format, teebi_export,
         teebi_error, teebi_free, teebi_close;
 

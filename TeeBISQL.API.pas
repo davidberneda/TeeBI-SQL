@@ -4,7 +4,7 @@ unit TeeBISQL.API;
 
 interface
 
-uses {$IFDEF FPC}SysUtils,{$ELSE}System.SysUtils,{$ENDIF} BI.DataItem, BI.Arrays, BI.SQL.Script;
+uses {$IFDEF FPC}SysUtils,{$ELSE}System.SysUtils,{$ENDIF} BI.DataItem, BI.SQL, BI.Arrays, BI.SQL.Script;
 
 type
   TResolver=function(User:Pointer; Path:PAnsiChar; Sink:Pointer):Integer; cdecl;
@@ -17,6 +17,7 @@ type
   end;
 
 procedure teebi_set_resolver(DB:TSession; Fn:TResolver; User:Pointer); cdecl;
+function teebi_list_column(Sink:Pointer; Name:PAnsiChar):Integer; cdecl;
 procedure teebi_source_error(Sink:Pointer; Message:PAnsiChar); cdecl;
 function teebi_column(Sink:Pointer; Name:PAnsiChar; Kind,Count:Integer;
                       Values,Missing:Pointer):Integer; cdecl;
@@ -49,7 +50,7 @@ end;
 type
   PSource=^TSource;
   TSource=record
-    Data:TDataItem;
+    Data:TSQLVariableTable;
     Error:String;
   end;
 
@@ -58,6 +59,21 @@ begin
   if DB=nil then Exit;
   DB.Resolver:=Fn;
   DB.User:=User;
+end;
+
+function teebi_list_column(Sink:Pointer; Name:PAnsiChar):Integer; cdecl;
+var Table:TSQLVariableTable;
+begin
+  Result:=-1;
+  if Sink=nil then Exit;
+  try
+    Table:=PSource(Sink)^.Data;
+    Table.ListColumn:=Table.Items.Find(Input(Name));
+    if Table.ListColumn=nil then raise Exception.Create('Unknown list column');
+    Result:=0;
+  except
+    on E:Exception do PSource(Sink)^.Error:=E.Message;
+  end;
 end;
 
 procedure teebi_source_error(Sink:Pointer; Message:PAnsiChar); cdecl;
@@ -107,7 +123,7 @@ var Source:TSource;
 begin
   Result:=nil;
   if not Assigned(Resolver) or (Path='') then Exit;
-  Source.Data:=TDataItem.Create(True);
+  Source.Data:=TSQLVariableTable.Create(True);
   try
     Status:=Resolver(User,PAnsiChar(UTF8String(Path)),@Source);
     if Source.Error<>'' then raise Exception.Create('@'+Path+': '+Source.Error);

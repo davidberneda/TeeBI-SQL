@@ -78,8 +78,10 @@ public static class Sql
         }
     }
 
-    private static int Resolve(IntPtr sink, IEnumerable source)
+    private static int Resolve(IntPtr sink, object value)
     {
+        if (value is string || value is not IEnumerable source)
+            return Send(sink, "Value", new[] { value }, value?.GetType() ?? typeof(string));
         var rows = source.Cast<object>().ToArray();
         var type = source.GetType().GetInterfaces().FirstOrDefault(t => t.IsGenericType &&
             t.GetGenericTypeDefinition() == typeof(IEnumerable<>))?.GetGenericArguments()[0];
@@ -97,6 +99,9 @@ public static class Sql
     public static string Query(string sql, string format = "json") => Query(sql, null, format);
 
     public static string Query(string sql, IDictionary<string, IEnumerable> sources, string format = "json")
+        => Query<IEnumerable>(sql, sources, format);
+
+    public static string Query<T>(string sql, IDictionary<string, T> sources, string format = "json")
     {
         ArgumentNullException.ThrowIfNull(sql);
         ArgumentNullException.ThrowIfNull(format);
@@ -111,7 +116,7 @@ public static class Sql
             {
                 if (sources != null)
                 {
-                    var lookup = new Dictionary<string, IEnumerable>(sources, StringComparer.OrdinalIgnoreCase);
+                    var lookup = new Dictionary<string, T>(sources, StringComparer.OrdinalIgnoreCase);
                     callback = (user, path, sink) =>
                     {
                         try { return lookup.TryGetValue(path, out var rows) ? Resolve(sink, rows) : -1; }

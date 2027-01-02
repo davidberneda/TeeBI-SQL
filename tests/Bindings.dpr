@@ -1,7 +1,7 @@
 program Bindings;
 {$IFDEF FPC}{$mode delphiunicode}{$ELSE}{$APPTYPE CONSOLE}{$ENDIF}
 {$IF defined(MSWINDOWS) and not defined(FPC)}{$DEFINE TEST_VCL}{$ENDIF}
-uses {$IFDEF TEST_VCL}Vcl.StdCtrls,{$ENDIF}
+uses {$IFDEF TEST_VCL}Vcl.StdCtrls, Vcl.Forms,{$ENDIF}
      {$IFDEF FPC}{$IFDEF UNIX}cwstring,{$ENDIF}Classes, SysUtils, Generics.Collections,
      {$ELSE}System.Classes, System.SysUtils, System.Generics.Collections,{$ENDIF}
      TeeBISQL.Client;
@@ -13,11 +13,25 @@ type
   published
     property Lines: TStrings read FLines;
   end;
+  {$IFNDEF TEST_VCL}
+  TEdit = class(TComponent)
+  private
+    FText: UnicodeString;
+  published
+    property Text: UnicodeString read FText write FText;
+  end;
+  TListBox = class(TComponent)
+  private
+    FItems: TStrings;
+  published
+    property Items: TStrings read FItems;
+  end;
+  {$ENDIF}
   TEntry = class(TPersistent)
   private
     FLabel: string;
   published
-    property Title: string read FLabel;
+    property Name: string read FLabel;
   end;
   TEntries = array of TEntry;
   TInts = array of Integer;
@@ -32,7 +46,9 @@ type
   TPeople = array of TPerson;
 var SQL: TTeeBISQL;
     Root: TComponent;
-    {$IFDEF TEST_VCL}Edit1: TEdit;{$ENDIF}
+    Edit1: TEdit;
+    ListBox1: TListBox;
+    Employees: TEntries;
     Box: TBox;
     Lines: TStringList;
     IDs: TInts;
@@ -65,14 +81,24 @@ begin
   raise Exception.Create('Unexpected success: '+Source);
 end;
 
+procedure CheckRows(const Query, Expected: string);
+var S: string;
 begin
+  S := SQL.Query(Query);
+  if Pos('"rows":'+Expected+'}',S)=0 then raise Exception.Create(Query+' returned '+S);
+end;
+
+begin
+  {$IFDEF TEST_VCL}
+  Root := TForm.CreateNew(nil);
+  {$ELSE}
   Root := TComponent.Create(nil);
+  {$ENDIF}
   Lines := TStringList.Create;
   SQL := TTeeBISQL.Create(Root);
   try
     SQL.Bind<string>('Message','Hola');
     Check('Message','"rows":[["Hola"]]');
-    {$IFDEF TEST_VCL}
     Edit1 := TEdit.Create(Root);
     Edit1.Name := 'Edit1';
     Edit1.Text := 'L''estiu';
@@ -81,9 +107,43 @@ begin
     Check('Edit1.Text','"rows":[[""]]');
     Edit1.Text := 'caf'#$E9;
     Check('Edit1.Text','"rows":[["caf'#$E9'"]]');
+    ListBox1 := TListBox.Create(Root);
+    ListBox1.Name := 'ListBox1';
+    {$IFDEF TEST_VCL}
+    ListBox1.Parent := TForm(Root);
+    {$ELSE}
+    ListBox1.FItems := Lines;
+    {$ENDIF}
+    SetLength(Employees,2);
+    Employees[0] := TEntry.Create;
+    Employees[1] := TEntry.Create;
+    try
+      Employees[0].FLabel := 'Anna';
+      Employees[1].FLabel := 'Pau';
+      SQL.Bind<TEntries>('Employees',Employees);
+      Edit1.Text := 'Anna';
+      CheckRows('select * from @Employees where Name = @Edit1.Text','[["Anna"]]');
+      Edit1.Text := 'Pau';
+      CheckRows('select * from @Employees where Name = @Edit1.Text','[["Pau"]]');
+      CheckRows('select Name from @Employees where Name in (@ListBox1.Items)','[]');
+      ListBox1.Items.Add('Anna');
+      CheckRows('select Name from @Employees where Name in (@ListBox1.Items)','[["Anna"]]');
+      ListBox1.Items.Add('Other');
+      CheckRows('select Name from @Employees where Name not in (@ListBox1.Items)','[["Pau"]]');
+      ListBox1.Items.Add('Pau');
+      CheckRows('select Name from @Employees where Name in (@ListBox1.Items)','[["Anna"],["Pau"]]');
+      CheckRows('select @Edit1.Text as Label from @Employees','[["Pau"],["Pau"]]');
+      SQL.Bind<Integer>('Factor',3);
+      CheckRows('select sum(@Factor) as Total from @Employees','[[6]]');
+      CheckRows('select Name from @Employees where Name = @Edit1.Text and Name in (@ListBox1.Items)','[["Pau"]]');
+      ListBox1.Items.Clear;
+      SQL.Unbind('Employees');
+    finally
+      Employees[1].Free;
+      Employees[0].Free;
+    end;
     Edit1.Free;
     Missing('Edit1.Text');
-    {$ENDIF}
     Box := TBox.Create(Root);
     Box.Name := 'Box';
     Box.FLines := Lines;

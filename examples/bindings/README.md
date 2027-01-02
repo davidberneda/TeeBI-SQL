@@ -1,8 +1,8 @@
 # Query application data with @ (v0.7 prototype)
 
 Build the current library and wrappers together. The published v0.6 packages
-do not provide this API. Use the TeeBI engine checkout at 86a90f6 or newer with
-`TSQLScript.ReadVariable` in `BI.SQL.Script.pas`. See [build instructions](../../docs/build.md).
+do not provide this API. Use the TeeBI engine checkout with
+`TSQLParser.VariableExpression` in `BI.SQL.pas`. See [build instructions](../../docs/build.md).
 
 Each example runs independently. The console examples total 10 and 20 to get 30.
 Run the commands from the repository root.
@@ -53,11 +53,34 @@ can run its getter. Use a narrow context to limit exposure.
 - Each statement reads a source once, even in a self join. The next statement
   sees changes. Missing sources and invalid properties raise exceptions.
 
+## Variables in expressions
+
+```sql
+SELECT * FROM @Employees WHERE Name = @Edit1.Text
+```
+
+```sql
+SELECT Name, Salary * @Factor AS Adjusted
+FROM @Employees
+WHERE Name IN (@ListBox1.Items)
+```
+
+With a form context, bind `Employees` and `SQL.Bind<Double>('Factor', 1.05)`.
+Each distinct path is read once per statement. A single cell becomes a typed
+constant. SQL never interprets the contents of a string as query text.
+An unknown path or a list in a scalar position raises an error.
+
+`IN` and `NOT IN` accept a single column or the designated list column of a
+multi-column source. For `TStrings` this is `Text`, including all items, regardless
+of selection. An empty list matches nothing. A missing value follows the same
+NULL rules as a literal list. C callbacks can use `teebi_list_column` to designate
+the value column. Use quotes for literal strings such as `'@Parametre'`.
+
 ## Other clients
 
-Python and Node accept arrays of scalar values or flat rows with consistent
+Python and Node accept scalar variables and arrays of scalar values or flat rows with consistent
 keys. Empty untyped arrays have one `Value` column. C# accepts a dictionary of
-enumerables. Columns use signed 64-bit integers, doubles, text, booleans or
+scalars and enumerables. Columns use signed 64-bit integers, doubles, text, booleans or
 dates, with a separate null mask. Decimal values use double precision.
 JavaScript dates use UTC. In C, see [teebi_sql.h](../../teebi_sql.h) for the
 synchronous resolver contract. Never re-enter the session from a callback.

@@ -39,7 +39,8 @@ function adapter(sources) {
     return koffi.register((user, path, sink) => {
         try {
             const rows = lookup.get(path.toLowerCase());
-            if (!Array.isArray(rows)) return -1;
+            if (rows === undefined) return -1;
+            if (!Array.isArray(rows)) return send(sink, 'Value', [rows]);
             if (rows[0] == null || typeof rows[0] !== 'object' || rows[0] instanceof Date)
                 return send(sink, 'Value', rows);
             const keys = Object.keys(rows[0]);

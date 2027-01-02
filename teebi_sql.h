@@ -31,6 +31,8 @@ typedef int (TEEBI_CALL *teebi_resolver)(void *user, const char *path, void *sin
 void TEEBI_CALL teebi_set_resolver(teebi_db *db, teebi_resolver fn, void *user);
 int TEEBI_CALL teebi_column(void *sink, const char *name, int kind, int count,
                             const void *values, const unsigned char *missing);
+/* Select an already submitted column for IN (@source) on multi-column data. */
+int TEEBI_CALL teebi_list_column(void *sink, const char *name);
 void TEEBI_CALL teebi_source_error(void *sink, const char *message);
 
 /* Return 0 on success and -1 on failure. */
